@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 75 — Database Systems Engineering Lab"
+authors:
+  - given-names: "Mortada"
+    family-names: "Frank Walter"
+    alias: "المطور مرتضى / Developer Mortada (MURTAZA)"
+version: "1.0.0"
+date-released: "2026-12-31"
+url: "https://murtaza-omr.github.io/lab-database-systems-engineering/"
+repository-code: "https://github.com/Murtaza-omr/lab-database-systems-engineering"
+license: MIT
+abstract: "Interactive bilingual educational database systems engineering lab: storage and pages, B+ tree index with educational splits, buffer pool LRU/FIFO/CLOCK, query cost and selectivity, join algorithms, transactions and serializability, locking and deadlock, WAL and ARIES-lite recovery, normalization, strict query-log CSV analysis. Simplified/educational models labelled, synthetic samples labelled."

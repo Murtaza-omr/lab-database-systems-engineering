@@ -1,0 +1,3056 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="network">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 75 — Database Systems Engineering Lab | مختبر هندسة أنظمة قواعد البيانات — المطور مرتضى</title>
+<meta name="description" content="Interactive bilingual database systems engineering lab: storage and pages, B+ tree index, buffer pool LRU/FIFO/CLOCK, query cost and selectivity, join algorithms, transactions and serializability, locking and deadlock, WAL and ARIES-lite recovery, normalization, strict query-log CSV. Simplified/educational models labelled, synthetic samples labelled.">
+<style>
+:root{--bg:#050b18;--card:rgba(13,27,48,.84);--line:rgba(56,189,248,.28);--txt:#e8f4ff;--mut:#9db8d2;--em:#34d399;--sky:#38bdf8;--vio:#a78bfa;--red:#ef4444;--amber:#fbbf24;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -5%,rgba(167,139,250,.22),transparent 60%),radial-gradient(900px 550px at 5% 0%,rgba(52,211,153,.16),transparent 55%),var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+#mzCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:.45}
+#mzGlow{position:fixed;left:0;top:0;width:340px;height:340px;will-change:transform;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(circle,rgba(56,189,248,.20),transparent 65%);transform:translate(-50%,-50%);opacity:0;transition:opacity .4s}
+#mzGlow.shown{opacity:1}
+@media(pointer:coarse){#mzGlow{display:none}}
+#mzScroll{position:fixed;top:0;inset-inline-start:0;height:4px;z-index:60;width:0;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio))}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+nav{position:sticky;top:10px;z-index:50;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(8,18,36,.86);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:16px;padding:9px 13px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+nav .brand{font-weight:900;letter-spacing:.4px;background:linear-gradient(90deg,#a7f3d0,var(--sky),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--txt);text-decoration:none;font-size:.86rem;padding:6px 10px;border-radius:999px;border:1px solid transparent;transition:.25s;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{border-color:var(--line);background:rgba(56,189,248,.12);transform:translateY(-1px)}
+#langBtn{margin-inline-start:auto;cursor:pointer;border:1px solid var(--line);background:linear-gradient(90deg,rgba(52,211,153,.18),rgba(56,189,248,.18));color:var(--txt);border-radius:999px;padding:6px 16px;font-weight:700;min-height:44px}
+.hero{position:relative;margin-top:16px;border-radius:24px;padding:2px;background:conic-gradient(from var(--mz-ang,0deg),var(--em),var(--sky),var(--vio),var(--em));animation:mzspin 9s linear infinite}
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mzspin{to{--mz-ang:360deg}}
+.hero-in{background:rgba(6,14,30,.93);border-radius:22px;padding:22px 22px 14px;overflow:hidden}
+.hero .kick{color:var(--em);font-weight:800;letter-spacing:1.2px;font-size:.8rem}
+h1{margin:6px 0 4px;font-size:clamp(1.5rem,4.6vw,2.65rem);line-height:1.25;background:linear-gradient(90deg,#a7f3d0,var(--sky),var(--vio),#a7f3d0);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mzflow 7s linear infinite;filter:drop-shadow(0 0 14px rgba(56,189,248,.35))}
+@keyframes mzflow{to{background-position:220% 0}}
+.hero p{color:var(--mut);margin:6px 0;max-width:900px}
+#heroCanvas{width:100%;height:300px;display:block;margin-top:8px}
+section{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 10px 34px rgba(0,0,0,.35);scroll-margin-top:84px;position:relative;overflow:hidden}
+section::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio),var(--em));background-size:220% 100%;animation:mzflow 6s linear infinite}
+h2{margin:0 0 6px;font-size:1.28rem}h3{margin:14px 0 6px}
+.sub{color:var(--mut);margin:4px 0 12px}.small{font-size:.86rem;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.kpi{background:linear-gradient(160deg,rgba(16,34,60,.92),rgba(10,22,42,.92));border:1px solid var(--line);border-radius:16px;padding:13px;position:relative;overflow:hidden;animation:mzpulseGlow 3.4s ease-in-out infinite}
+.kpi:nth-child(3n){animation-delay:1.1s}.kpi:nth-child(3n+1){animation-delay:.5s}
+@keyframes mzpulseGlow{0%,100%{box-shadow:0 0 0 rgba(56,189,248,0)}50%{box-shadow:0 0 10px rgba(56,189,248,.22)}}
+.kpi .kl{font-size:.8rem;color:var(--mut);min-height:2.4em}
+.kpi .kv{font-size:1.42rem;font-weight:900;overflow-wrap:anywhere;word-break:break-word;background:linear-gradient(90deg,#a7f3d0,var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;text-align:start}
+.kpi .ku{font-size:.78rem;color:var(--mut)}
+.bar{height:7px;border-radius:99px;background:rgba(56,189,248,.14);margin-top:9px;overflow:hidden}
+.bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));transition:width .65s cubic-bezier(.2,.8,.2,1);position:relative}
+.bar>div::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200% 100%;animation:mzshine 2.6s linear infinite}
+@keyframes mzshine{to{background-position:-200% 0}}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:11px;margin:12px 0}
+.f label{display:block;font-size:.82rem;color:var(--mut);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;background:rgba(5,13,28,.9);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:9px 11px;font:inherit;min-height:42px}
+.f textarea{min-height:120px;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.f.wide{grid-column:1/-1}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--sky);outline-offset:1px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:12px}
+.res .row{background:rgba(5,13,28,.62);border:1px solid rgba(56,189,248,.16);border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.res .row.cheapest{border-color:rgba(52,211,153,.75);background:rgba(52,211,153,.14);box-shadow:0 0 0 1px rgba(52,211,153,.45) inset}
+.res .rl{color:var(--mut);font-size:.86rem}.res .rv{font-weight:800;direction:ltr;text-align:end;white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+canvas.chart{width:100%;height:190px;display:block;margin-top:12px;background:rgba(5,13,28,.55);border:1px solid rgba(56,189,248,.16);border-radius:14px}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:rgba(5,13,28,.7);border:1px dashed rgba(52,211,153,.4);border-radius:12px;padding:10px 13px;margin-top:12px;direction:ltr;text-align:left;overflow-x:auto;white-space:nowrap}
+.eq[dir="rtl"]{direction:rtl;text-align:right}
+.limit{margin-top:10px;border-inline-start:4px solid var(--amber);background:rgba(251,191,36,.08);border-radius:10px;padding:9px 13px;font-size:.9rem}
+.btn{cursor:pointer;border:1px solid var(--line);color:var(--txt);background:linear-gradient(90deg,rgba(52,211,153,.24),rgba(56,189,248,.24),rgba(167,139,250,.24));background-size:220% 100%;border-radius:999px;padding:9px 18px;font-weight:800;min-height:44px;position:relative;overflow:hidden;animation:mzflow 5s linear infinite}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.err{display:none;margin-top:12px;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.12);border-radius:12px;padding:11px 14px;font-weight:700}
+.err.show{display:block}
+.warnbox{display:none;margin-top:12px;border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);border-radius:12px;padding:11px 14px;font-weight:700}
+.warnbox.show{display:block}
+.tag{display:inline-block;border:1px solid rgba(251,191,36,.6);color:var(--amber);border-radius:999px;padding:1px 10px;font-size:.76rem;font-weight:800;margin-inline-start:8px;vertical-align:middle}
+.tag.ok{border-color:rgba(52,211,153,.6);color:var(--em)}
+#eventLog{max-height:190px;overflow:auto;background:rgba(5,13,28,.65);border:1px solid rgba(56,189,248,.16);border-radius:14px;padding:11px 15px;font-size:.88rem}
+#eventLog div{padding:3px 0;border-bottom:1px dashed rgba(56,189,248,.12)}
+#eventLog time{color:var(--sky);direction:ltr;display:inline-block;margin-inline-end:8px;font-family:ui-monospace,monospace;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}
+th,td{border-bottom:1px solid rgba(56,189,248,.15);padding:7px 9px;text-align:start}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;word-break:break-all}
+footer{margin-top:24px;text-align:center;color:var(--mut);padding:18px}
+footer a{color:var(--sky)}
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;z-index:80;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 100%);box-shadow:0 10px 28px rgba(239,68,68,.5);animation:mzbob 3s ease-in-out infinite}
+@keyframes mzbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:16px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:17px}#sabBtn .eye.r{right:17px}
+#sabBtn .pupil{position:absolute;left:3.5px;top:5px;width:6px;height:7px;background:#111827;border-radius:50%;transition:transform .12s}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));z-index:81;background:rgba(8,18,36,.97);border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 60px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden}
+#sabPanel.open{display:flex;animation:mzpop .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes mzpop{from{transform:translateY(14px) scale(.97);opacity:.4}to{transform:none;opacity:1}}
+.sab-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:linear-gradient(90deg,rgba(239,68,68,.25),rgba(167,139,250,.2));font-weight:900}
+.sab-head button{background:none;border:none;color:var(--txt);font-size:1.3rem;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:13px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:88%;padding:9px 13px;border-radius:15px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(56,189,248,.13);align-self:flex-start;border-end-start-radius:4px}
+.msg.user{background:linear-gradient(90deg,rgba(52,211,153,.3),rgba(56,189,248,.3));align-self:flex-end;border-end-end-radius:4px}
+.quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 13px 10px}
+.quick button{cursor:pointer;border:1px solid var(--line);background:rgba(56,189,248,.1);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:.82rem;min-height:44px}
+.sab-in{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+.sab-in input{flex:1;background:rgba(5,13,28,.9);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 15px;font:inherit;min-height:44px}
+@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav a{white-space:nowrap}section,nav{backdrop-filter:none;-webkit-backdrop-filter:none}.btn{min-height:44px}.f input{min-height:44px}footer a{display:inline-block;padding:10px 4px}#heroCanvas{height:278px}section{padding:15px}.kpi .kv{font-size:1.2rem}nav{gap:5px;padding:7px 9px}nav .brand{display:none}nav a{font-size:.8rem;padding:8px 10px;min-height:44px;display:inline-flex;align-items:center}#langBtn{min-height:44px;order:-1;flex:none}.fields{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.res{grid-template-columns:1fr}#sabPanel{bottom:92px}}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:100;background:#0b1e3a;color:var(--txt);border:1px solid var(--sky);border-radius:10px;padding:10px 16px;transition:top .2s}
+.skip:focus{top:12px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#sabBtn .sab-label{position:absolute;left:0;right:0;bottom:5px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);line-height:1}
+#sabBtn .eye{top:17px}
+.bar>div.sat{background:linear-gradient(90deg,var(--amber),#f472b6)}
+.offscreen::before,.offscreen .kpi,.offscreen .btn,.offscreen .bar>div::after{animation-play-state:paused!important}
+.mod-icon{display:inline-flex;vertical-align:-4px;margin-inline-end:8px;color:var(--sky)}
+.mod-icon svg{width:22px;height:22px}
+.f input[aria-invalid="true"],.f textarea[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px rgba(239,68,68,.35)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}#mzCanvas,#mzGlow{display:none}}
+
+.f select{width:100%;background:rgba(5,13,28,.9);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:9px 11px;font:inherit;min-height:42px}
+.f select:focus{outline:2px solid var(--sky);outline-offset:1px}
+div[id^="extra"]{overflow-x:auto}
+div[id^="extra"] table{min-width:320px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;word-break:break-all}
+@media(max-width:640px){.f select{min-height:44px}}
+</style>
+</head>
+<body data-mz-theme="network">
+<noscript><div style="padding:20px;font-family:system-ui">هذا المختبر يحتاج JavaScript للحسابات الحية — فعّله في متصفحك. / This lab needs JavaScript for its live calculations — please enable it in your browser. المطور مرتضى / Developer Mortada</div></noscript>
+<div id="mzScroll"></div><canvas id="mzCanvas" aria-hidden="true"></canvas><div id="mzGlow" aria-hidden="true"></div>
+<a class="skip" href="#dash" data-ar="تخطَّ إلى لوحة التحكم" data-en="Skip to dashboard">تخطَّ إلى لوحة التحكم</a>
+<div class="wrap">
+<nav aria-label="LAB 75">
+<span class="brand">LAB 75 · MURTAZA LABS</span>
+<a href="#dash" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a href="#m1" data-ar="التخزين" data-en="Storage">التخزين</a>
+<a href="#m2" data-ar="B+ tree" data-en="B+ tree">B+ tree</a>
+<a href="#m3" data-ar="المخزن المؤقت" data-en="Buffer pool">المخزن المؤقت</a>
+<a href="#m4" data-ar="الكلفة" data-en="Query cost">الكلفة</a>
+<a href="#m5" data-ar="الربط" data-en="Joins">الربط</a>
+<a href="#m6" data-ar="التسلسل" data-en="Serializability">التسلسل</a>
+<a href="#m7" data-ar="الأقفال" data-en="Locking">الأقفال</a>
+<a href="#m8" data-ar="WAL" data-en="WAL">WAL</a>
+<a href="#m9" data-ar="التطبيع" data-en="Normalization">التطبيع</a>
+<a href="#m10" data-ar="CSV" data-en="CSV">CSV</a>
+<a href="#model" data-ar="§ النموذج" data-en="§ Model">§ النموذج</a>
+<button id="langBtn" type="button" lang="en" aria-label="Switch language to English">English</button>
+</nav>
+
+<header class="hero"><div class="hero-in">
+<div class="kick">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 75 · Developer: MURTAZA</div>
+<h1 data-ar="مختبر هندسة أنظمة قواعد البيانات" data-en="Database Systems Engineering Lab">مختبر هندسة أنظمة قواعد البيانات</h1>
+<p data-ar="عشرة أقسام تفاعلية بحسابات حية: التخزين والصفحات، فهرس B+ tree بانقسامات تعليمية حقيقية، مخزن مؤقت LRU/FIFO/CLOCK، كلفة استعلام وانتقائية وهيستوغرام، خوارزميات ربط، معاملات وقابلية تسلسل بمخطط أسبقية فعلي، أقفال وجمود، WAL واسترداد ARIES-lite تعليمي، تطبيع بمفاتيح مرشحة وBCNF، وتحليل CSV صارم لسجل الاستعلامات — مع لوحة 14 مؤشراً محسوباً وصابونة AI. النماذج المبسّطة/التعليمية موسومة، والعيّنات الاصطناعية موسومة SYNTHETIC."
+data-en="Ten interactive modules with live calculations: storage &amp; pages, B+ tree index with real educational splits, LRU/FIFO/CLOCK buffer pool, query cost/selectivity/histogram, join algorithms, transactions &amp; serializability with a real precedence graph, locking &amp; deadlock, WAL &amp; educational ARIES-lite recovery, normalization with candidate keys and BCNF, and strict query-log CSV analysis — with a 14-KPI dashboard and Sabouna AI. Simplified/educational models are labelled; synthetic samples are labelled SYNTHETIC.">عشرة أقسام تفاعلية بحسابات حية: التخزين والصفحات، فهرس B+ tree بانقسامات تعليمية حقيقية، مخزن مؤقت LRU/FIFO/CLOCK، كلفة استعلام وانتقائية وهيستوغرام، خوارزميات ربط، معاملات وقابلية تسلسل بمخطط أسبقية فعلي، أقفال وجمود، WAL واسترداد ARIES-lite تعليمي، تطبيع بمفاتيح مرشحة وBCNF، وتحليل CSV صارم لسجل الاستعلامات — مع لوحة 14 مؤشراً محسوباً وصابونة AI. النماذج المبسّطة/التعليمية موسومة، والعيّنات الاصطناعية موسومة SYNTHETIC.</p>
+<p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="المطور مرتضى / Developer Mortada">المطور مرتضى / Developer Mortada</strong></p>
+<canvas id="heroCanvas" role="img" aria-label="مشهد متحرك: شجرة B+ بعقد متوهجة وحزم تنتقل من الجذر إلى الأوراق" data-aria-ar="مشهد متحرك: شجرة B+ بعقد متوهجة وحزم تنتقل من الجذر إلى الأوراق" data-aria-en="Animated scene: B+ tree with glowing nodes and packets travelling from root to leaves"></canvas>
+</div></header>
+
+<main id="main">
+<section id="dash" tabindex="-1" aria-labelledby="dashTitle">
+<h2 id="dashTitle" data-ar="لوحة التحكم الحية — 14 مؤشراً محسوباً" data-en="Live dashboard — 14 computed KPIs">لوحة التحكم الحية — 14 مؤشراً محسوباً</h2>
+<p class="sub" data-ar="كل مؤشر محسوب مباشرة من مدخلات الأقسام العشرة وCSV. عدّل أي مدخل وستتحدث المؤشرات والأشرطة والرسوم فوراً. المدخلات غير الصالحة تعرض خطأً صريحاً والمؤشرات «—» أبداً لا NaN، والتصدير يُمنع مع ذكر السبب. أشرطة المؤشرات مقيّسة لحد أقصى معروض تحت كل مؤشر (مقياس الشريط حتى X) وتُوسم عند التشبع."
+data-en="Every KPI is computed live from the ten modules' inputs and the CSV. Edit any input and KPIs, bars and charts update immediately. Invalid inputs show an explicit error and KPIs display —, never NaN, and export is blocked with a reason. KPI bars are scaled to a cap shown under each KPI (bar scale to X) and marked when saturated.">كل مؤشر محسوب مباشرة من مدخلات الأقسام العشرة وCSV. عدّل أي مدخل وستتحدث المؤشرات والأشرطة والرسوم فوراً. المدخلات غير الصالحة تعرض خطأً صريحاً والمؤشرات «—» أبداً لا NaN، والتصدير يُمنع مع ذكر السبب. أشرطة المؤشرات مقيّسة لحد أقصى معروض تحت كل مؤشر وتُوسم عند التشبع.</p>
+<div class="kpis" id="kpiGrid"></div>
+<canvas class="chart" id="dashChart" role="img" aria-label="رسم كلف الخطط والربط" data-aria-ar="رسم كلف الخطط والربط بوصول الصفحات" data-aria-en="Plan and join cost chart in page accesses"></canvas>
+<div class="err" id="globalErr" role="alert"></div>
+<div class="warnbox" id="globalWarn" role="status"></div>
+<div class="btnrow">
+<button class="btn" id="exportCsv" type="button" data-ar="تصدير النتائج CSV" data-en="Export results CSV">تصدير النتائج CSV</button>
+<button class="btn" id="exportJson" type="button" data-ar="تصدير النتائج JSON" data-en="Export results JSON">تصدير النتائج JSON</button>
+<span class="small" id="exportStatus" role="status"></span>
+</div>
+<h3 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3>
+<div id="eventLog"></div><div id="eventLive" class="sr-only" aria-live="polite"></div>
+</section>
+
+<div id="modules"></div>
+
+<section id="model" tabindex="-1" aria-labelledby="modelTitle">
+<h2 id="modelTitle" data-ar="§ المعادلات والمراجع وحدود النموذج" data-en="§ Equations, references &amp; model limits">§ المعادلات والمراجع وحدود النموذج</h2>
+<div id="modelBody"></div>
+</section>
+</main>
+
+<footer>
+<div><strong>المطور مرتضى / Developer Mortada</strong> · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 75</div>
+<div data-ar="التواصل:" data-en="Contact:">التواصل:</div>
+<a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+<a href="tel:+17633422732">+17633422732</a> ·
+<a href="tel:+447576061496">+447576061496</a>
+<div class="small"><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> ·
+<a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a></div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="افتح صابونة AI" aria-expanded="false" aria-controls="sabPanel" data-aria-ar="افتح صابونة AI" data-aria-en="Open Sabouna AI">
+<span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span><span class="sab-label" data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span>
+</button>
+<div id="sabPanel" role="dialog" aria-modal="true" aria-label="صابونة AI" data-aria-ar="صابونة AI" data-aria-en="Sabouna AI">
+<div class="sab-head"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button id="sabClose" type="button" aria-label="أغلق صابونة AI" data-aria-ar="أغلق صابونة AI" data-aria-en="Close Sabouna AI">×</button></div>
+<div id="sabMsgs" role="log" aria-live="polite"></div>
+<div class="quick" id="sabQuick"></div>
+<div class="sab-in">
+<input id="sabInput" type="text" dir="auto" autocomplete="off" maxlength="500">
+<button class="btn" id="sabSend" type="button" data-ar="إرسال" data-en="Send">إرسال</button>
+</div>
+</div>
+<script>
+"use strict";
+/*PURE-START*/
+/* LAB 75 pure logic: no DOM. Defaults + computeAll(values, csvText, csvSynthetic).
+   KPI order: 1 tuples/page, 2 table size MB, 3 B+ tree height,
+   4 point-lookup page accesses, 5 LRU hit %, 6 estimated rows,
+   7 cheapest join cost (page accesses), 8 conflict-serializable (1=yes),
+   9 deadlock present (1=yes), 10 WAL redo actions, 11 candidate keys,
+   12 BCNF (1=yes), 13 CSV query p95 ms, 14 CSV buffer hit ratio %. */
+var CSV_HEADER="timestamp,query_ms,rows_returned,buffer_hits,buffer_reads";
+var SYNTHETIC_CSV=CSV_HEADER+"\n"+[
+"2026-12-31T10:00:00,12,40,180,20","2026-12-31T10:05:00,18,65,240,30",
+"2026-12-31T10:10:00,9,25,150,10","2026-12-31T10:15:00,22,80,300,45",
+"2026-12-31T10:20:00,15,55,210,25","2026-12-31T10:25:00,31,120,420,60",
+"2026-12-31T10:30:00,14,48,190,18","2026-12-31T10:35:00,26,95,350,40",
+"2026-12-31T10:40:00,11,32,160,12","2026-12-31T10:45:00,38,150,520,80",
+"2026-12-31T10:50:00,19,70,260,32","2026-12-31T10:55:00,16,58,225,22",
+"2026-12-31T11:00:00,44,180,610,95","2026-12-31T11:05:00,13,44,175,15",
+"2026-12-31T11:10:00,24,88,330,38","2026-12-31T11:15:00,17,62,245,28",
+"2026-12-31T11:20:00,52,220,730,120","2026-12-31T11:25:00,21,76,285,35",
+"2026-12-31T11:30:00,10,30,155,11","2026-12-31T11:35:00,29,110,395,52",
+"2026-12-31T11:40:00,68,300,950,180","2026-12-31T11:45:00,23,84,315,36",
+"2026-12-31T11:50:00,15,52,205,20","2026-12-31T11:55:00,34,135,465,66"
+].join("\n");
+var DEFAULTS={
+ page_bytes:8192,page_header_bytes:24,slot_bytes:4,tuple_header_bytes:24,
+ int_cols:4,bigint_cols:1,varchar_avg_bytes:40,bool_cols:2,ts_cols:2,
+ align_bytes:8,fill_factor_pct:90,table_rows:1000000,
+ idx_page_bytes:8192,idx_header_bytes:32,key_bytes:8,ptr_bytes:8,rid_bytes:8,
+ idx_fill_pct:70,idx_keys:1000000,range_keys:1000,root_cached:1,
+ btree_order:4,btree_keys_text:"10, 20, 30, 40, 50, 60, 70, 80, 90",
+ frames:4,refs_text:"1 2 3 4 1 2 5 1 2 3 4 5",
+ q_table_pages:15874,q_table_rows:1000000,ndv:50000,pred_type:0,
+ range_fraction_pct:2,hist_text:"0-10:5, 10-20:15, 20-30:30, 30-40:25, 40-50:15, 50-60:10",
+ hist_value:25,seq_cost:1,random_cost:4,idx_height:3,leaf_entries:357,
+ r_pages:1000,r_rows:50000,s_pages:400,s_rows:20000,buffer_pages:52,
+ join_sel:0.00002,sorted_r:0,sorted_s:0,
+ schedule_text:"R1(A) R2(B) W2(C) C2 W1(B) R3(A) W3(C) C1 C3",
+ locks_text:"T1 A X held\nT2 B X held\nT1 B S waiting\nT2 A S waiting",
+ txn_costs_text:"T1=10\nT2=4",
+ wal_text:"1 T1 P1 10 20\n2 T2 P2 5 7\n3 T1 P3 0 9\n4 CHECKPOINT\n5 T2 P1 20 30\n6 T1 COMMIT\n7 T3 P4 1 2\n8 T2 P2 7 8",
+ flushed_lsn:0,
+ attrs_text:"A,B,C,D,E",fds_text:"A->B\nB->C\nC,D->E",closure_of:"A"
+};
+function fin(x){return typeof x==="number"&&isFinite(x);}
+function isInt(x){return fin(x)&&Math.floor(x)===x;}
+function ceilEps(x){return Math.ceil(x-1e-9);}
+var DEC_RE=/^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/;
+var INT_RE=/^(0|[1-9][0-9]*)$/;
+var TS_RE=/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})?$/;
+function parseTimestamp(s){
+ var m=TS_RE.exec(s);if(!m)return null;
+ var y=+m[1],mo=+m[2],d=+m[3],hh=+m[4],mi=+m[5],ss=+m[6];
+ if(mo<1||mo>12||d<1||d>31||hh>23||mi>59||ss>59)return null;
+ var ms=m[7]?parseInt((m[7].slice(1)+"000").slice(0,3),10):0;
+ var dt=new Date(0);
+ dt.setUTCFullYear(y,mo-1,d);
+ dt.setUTCHours(hh,mi,ss,ms);
+ var t=dt.getTime();
+ if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d||
+    dt.getUTCHours()!==hh||dt.getUTCMinutes()!==mi||dt.getUTCSeconds()!==ss)return null;
+ if(m[8]&&m[8]!=="Z"){
+   var oh=+m[8].slice(1,3),om=+m[8].slice(4,6);
+   if(oh>14||om>59||(oh===14&&om>0))return null;
+   var off=(oh*60+om)*60000;
+   t+=(m[8][0]==="+")?-off:off;
+ }
+ return t;
+}
+function percentileNearestRank(sorted,p){
+ if(!sorted.length)return null;
+ var idx=Math.ceil(p/100*sorted.length)-1;
+ if(idx<0)idx=0;if(idx>=sorted.length)idx=sorted.length-1;
+ return sorted[idx];
+}
+var _csvCache={text:null,result:null};
+function parseCsv(text){
+ if(_csvCache.text===text&&_csvCache.result)return _csvCache.result;
+ var _r=parseCsvRaw(text);_csvCache={text:text,result:_r};return _r;
+}
+function parseCsvRaw(text){
+ var out={fatal:null,rows:[],rejected:[],stats:null};
+ if(typeof text!=="string"||text.length===0){out.fatal="empty";return out;}
+ if(text.length>2000000){out.fatal="too_large";return out;}
+ var _nl=text.indexOf("\n");
+ var _first=(_nl<0?text:text.slice(0,_nl)).replace(/\r$/,"");
+ if(_first!==CSV_HEADER){out.fatal="header";return out;}
+ var lines=text.split(/\r\n|\n/);
+ /* trailing blank lines are not data rows: strip them before the row cap,
+    so 9,999 data rows + blank lines at EOF is not "too_many" (interior
+    blank lines still count and are rejected as malformed rows) */
+ while(lines.length>1&&lines[lines.length-1]==="")lines.pop();
+ if(!lines.length){out.fatal="empty";return out;}
+ if(lines.length-1>10000){out.fatal="too_many";return out;}
+ if(lines.length<2){out.fatal="no_rows";return out;}
+ function strictInt(s){
+   if(!INT_RE.test(s)||s.length>16)return null;
+   var n=parseInt(s,10);
+   return (fin(n)&&n<=9007199254740991)?n:null; /* <=2^53-1 */
+ }
+ for(var i=1;i<lines.length;i++){
+   var line=i+1,parts=lines[i].split(",");
+   if(parts.length!==5){out.rejected.push({line:line,reason:"fields"});continue;}
+   var t=parseTimestamp(parts[0]);
+   if(t===null){out.rejected.push({line:line,reason:"timestamp"});continue;}
+   var _q=parseFloat(parts[1]);
+   if(!DEC_RE.test(parts[1])||!fin(_q)||_q<0||(_q===0&&parts[1].charAt(0)==="-")){
+     out.rejected.push({line:line,reason:"query_ms"});continue;}
+   if(_q>1e9){out.rejected.push({line:line,reason:"query_ms_cap"});continue;}
+   function capReason(str,base){
+     return (INT_RE.test(str)&&(str.length>16||parseInt(str,10)>9007199254740991))?
+       base+"_cap":base;}
+   var _rows=strictInt(parts[2]);
+   if(_rows===null){out.rejected.push({line:line,reason:capReason(parts[2],"rows_returned")});continue;}
+   var _hits=strictInt(parts[3]);
+   if(_hits===null){out.rejected.push({line:line,reason:capReason(parts[3],"buffer_hits")});continue;}
+   var _reads=strictInt(parts[4]);
+   if(_reads===null){out.rejected.push({line:line,reason:capReason(parts[4],"buffer_reads")});continue;}
+   out.rows.push({line:line,t:t,queryMs:_q,rowsReturned:_rows,hits:_hits,reads:_reads});
+ }
+ if(out.rows.length){
+   var ms=out.rows.map(function(r){return r.queryMs;}).sort(function(a,b){return a-b;});
+   var n=out.rows.length,sumMs=0,sumRows=0,sumHits=0,sumReads=0;
+   var tmin=Infinity,tmax=-Infinity,j;
+   for(j=0;j<n;j++){var r=out.rows[j];sumMs+=r.queryMs;sumRows+=r.rowsReturned;
+     sumHits+=r.hits;sumReads+=r.reads;
+     if(r.t<tmin)tmin=r.t;if(r.t>tmax)tmax=r.t;}
+   var meanMs=sumMs/n,meanRows=sumRows/n;
+   var sxy=0,sxx=0,syy=0;
+   for(j=0;j<n;j++){var dx=out.rows[j].rowsReturned-meanRows,dy=out.rows[j].queryMs-meanMs;
+     sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}
+   var slope=(n>=2&&sxx>0)?sxy/sxx:null;
+   out.stats={
+     count:n,rejected:out.rejected.length,
+     meanQueryMs:meanMs,p50:percentileNearestRank(ms,50),
+     p95:percentileNearestRank(ms,95),p99:percentileNearestRank(ms,99),
+     minQueryMs:ms[0],maxQueryMs:ms[n-1],
+     totalRowsReturned:sumRows,meanRowsReturned:meanRows,
+     bufferHits:sumHits,bufferReads:sumReads,
+     bufferHitRatioPct:(sumHits+sumReads)>0?sumHits/(sumHits+sumReads)*100:null,
+     spanSec:(tmax-tmin)/1000,
+     throughputQps:(tmax>tmin)?n/((tmax-tmin)/1000):null,
+     slope:slope,intercept:fin(slope)?meanMs-slope*meanRows:null,
+     r2:(fin(slope)&&syy>0)?(sxy*sxy)/(sxx*syy):null,
+     /* sums of individually-safe counters can pass 2^53: flag them so the
+        UI labels the totals approximate instead of exact-looking */
+     totalsApprox:(sumRows>9007199254740991||sumHits>9007199254740991||
+       sumReads>9007199254740991||sumMs>9007199254740991)
+   };
+   Object.keys(out.stats).forEach(function(k){
+     if(typeof out.stats[k]==="number"&&!isFinite(out.stats[k]))out.stats[k]=null;});
+ }
+ return out;
+}
+/* ---- small parsers for educational text inputs (strict, no silent fixes) ---- */
+function parseIntList(text,maxCount,lo,hi){
+ if(typeof text!=="string"||text.length>200000)return {error:"too_large"};
+ var toks=text.split(/[\s,]+/).filter(function(s){return s.length>0;});
+ if(!toks.length)return {error:"empty"};
+ if(toks.length>maxCount)return {error:"too_many",detail:String(toks.length)};
+ var out=[];
+ for(var i=0;i<toks.length;i++){
+   if(!/^-?(0|[1-9][0-9]*)$/.test(toks[i]))return {error:"token",detail:toks[i].slice(0,40)};
+   /* "-0" is not a page reference: reject a leading '-' when lo>=0 */
+   if(lo>=0&&toks[i].charAt(0)==="-")return {error:"token",detail:toks[i].slice(0,40)};
+   var n=parseInt(toks[i],10);
+   if(!fin(n)||n<lo||n>hi)return {error:"range",detail:toks[i].slice(0,40)};
+   out.push(n===0?0:n); /* normalise -0 where negatives are allowed */
+ }
+ return {values:out};
+}
+function textLines(text,maxChars){
+ if(typeof text!=="string"||text.length>maxChars)return null;
+ return text.split(/\r\n|\n/).map(function(s){return s.trim();})
+   .filter(function(s){return s.length>0;});
+}
+/* B+ tree educational insertion with real splits (labelled educational order:
+   max keys per node = order; leaf split copies separator up, internal split
+   promotes the median). Duplicates allowed (non-unique index). */
+function btInsert(node,key,order,counter){
+ var i,pos;
+ if(node.leaf){
+   pos=0;while(pos<node.keys.length&&node.keys[pos]<=key)pos++;
+   node.keys.splice(pos,0,key);
+   if(node.keys.length<=order)return null;
+   var mid=Math.ceil((order+1)/2);
+   var rightKeys=node.keys.splice(mid);
+   counter.splits++;
+   return {sep:rightKeys[0],right:{leaf:true,keys:rightKeys,children:[]}};
+ }
+ var idx=0;while(idx<node.keys.length&&key>=node.keys[idx])idx++;
+ var split=btInsert(node.children[idx],key,order,counter);
+ if(!split)return null;
+ node.keys.splice(idx,0,split.sep);
+ node.children.splice(idx+1,0,split.right);
+ if(node.keys.length<=order)return null;
+ var m=Math.floor((order+1)/2);
+ var promote=node.keys[m];
+ var rightNode={leaf:false,keys:node.keys.slice(m+1),children:node.children.slice(m+1)};
+ node.keys=node.keys.slice(0,m);
+ node.children=node.children.slice(0,m+1);
+ counter.splits++;
+ return {sep:promote,right:rightNode};
+}
+function btBuild(keys,order){
+ var root={leaf:true,keys:[],children:[]},counter={splits:0};
+ keys.forEach(function(k){
+   var split=btInsert(root,k,order,counter);
+   if(split)root={leaf:false,keys:[split.sep],children:[root,split.right]};
+ });
+ var levels=[],level=[root],leaves=0,height=0;
+ while(level.length){
+   height++;
+   levels.push(level.map(function(n){return "["+n.keys.join(",")+"]";}).join("  "));
+   var next=[];
+   level.forEach(function(n){
+     if(n.leaf)leaves++;
+     else n.children.forEach(function(c){next.push(c);});
+   });
+   level=next;
+ }
+ return {height:height,leaves:leaves,splits:counter.splits,levels:levels,
+   rootKeys:root.keys.slice()};
+}
+/* Buffer pool simulations: real LRU / FIFO / CLOCK (second chance). */
+function simulateBuffer(refs,frames,policy){
+ var hits=0,steps=[],i,r;
+ if(policy==="lru"){
+   var cache=[];
+   for(i=0;i<refs.length;i++){r=refs[i];
+     var hit=cache.indexOf(r)>=0;
+     if(hit){hits++;cache.splice(cache.indexOf(r),1);cache.push(r);}
+     else{if(cache.length>=frames)cache.shift();cache.push(r);}
+     steps.push({ref:r,hit:hit,frames:cache.slice()});
+   }
+   return {hits:hits,misses:refs.length-hits,finalFrames:cache.slice(),steps:steps};
+ }
+ if(policy==="fifo"){
+   var q=[];
+   for(i=0;i<refs.length;i++){r=refs[i];
+     var hit2=q.indexOf(r)>=0;
+     if(hit2)hits++;
+     else{if(q.length>=frames)q.shift();q.push(r);}
+     steps.push({ref:r,hit:hit2,frames:q.slice()});
+   }
+   return {hits:hits,misses:refs.length-hits,finalFrames:q.slice(),steps:steps};
+ }
+ /* CLOCK: fixed slots, reference bits, hand sweeps clearing bits */
+ var slots=[],bits=[],hand=0;
+ for(i=0;i<frames;i++){slots.push(null);bits.push(0);}
+ for(i=0;i<refs.length;i++){r=refs[i];
+   var at=slots.indexOf(r);
+   if(at>=0){hits++;bits[at]=1;
+     steps.push({ref:r,hit:true,frames:slots.slice()});continue;}
+   while(true){
+     if(slots[hand]===null||bits[hand]===0){
+       slots[hand]=r;bits[hand]=1;hand=(hand+1)%frames;break;}
+     bits[hand]=0;hand=(hand+1)%frames;
+   }
+   steps.push({ref:r,hit:false,frames:slots.slice()});
+ }
+ return {hits:hits,misses:refs.length-hits,finalFrames:slots.slice(),steps:steps};
+}
+/* Directed graph helpers: cycle (DFS) + topological order (Kahn, smallest first) */
+function findCycles(nodes,edges,cap){
+ /* one representative cycle per strongly-connected component with a cycle
+    (Tarjan SCC, capped) so two disjoint deadlocks are both reported */
+ var adj=Object.create(null);nodes.forEach(function(n){adj[n]=[];});
+ edges.forEach(function(e){if(adj[e[0]]&&adj[e[0]].indexOf(e[1])<0)adj[e[0]].push(e[1]);});
+ var index=Object.create(null),low=Object.create(null),onStack=Object.create(null);
+ var stack=[],counter=0,sccs=[];
+ function strongconnect(u){
+   index[u]=counter;low[u]=counter;counter++;
+   stack.push(u);onStack[u]=true;
+   adj[u].forEach(function(w){
+     if(index[w]===undefined){strongconnect(w);low[u]=Math.min(low[u],low[w]);}
+     else if(onStack[w])low[u]=Math.min(low[u],index[w]);
+   });
+   if(low[u]===index[u]){
+     var comp=[],w2;
+     do{w2=stack.pop();onStack[w2]=false;comp.push(w2);}while(w2!==u);
+     sccs.push(comp);
+   }
+ }
+ nodes.slice().sort(function(a,b){return a-b;}).forEach(function(n){
+   if(index[n]===undefined)strongconnect(n);});
+ var cycles=[];
+ sccs.forEach(function(comp){
+   if(cycles.length>=(cap||10))return;
+   var selfLoop=comp.length===1&&adj[comp[0]].indexOf(comp[0])>=0;
+   if(comp.length<2&&!selfLoop)return;
+   var inComp=Object.create(null);comp.forEach(function(n){inComp[n]=true;});
+   var subEdges=edges.filter(function(e){return inComp[e[0]]&&inComp[e[1]];});
+   var cyc=findCycle(comp,subEdges);
+   if(cyc)cycles.push(cyc);
+ });
+ cycles.sort(function(a,b){return a[0]-b[0];});
+ return cycles;
+}
+function findCycle(nodes,edges){
+ var adj=Object.create(null);nodes.forEach(function(n){adj[n]=[];});
+ edges.forEach(function(e){if(adj[e[0]])adj[e[0]].push(e[1]);});
+ var state=Object.create(null),stack=[],cycle=null;
+ function dfs(u){
+   state[u]=1;stack.push(u);
+   var nb=adj[u].slice().sort(function(a,b){return a-b;});
+   for(var i=0;i<nb.length;i++){
+     var w=nb[i];
+     if(cycle)return;
+     if(state[w]===1){cycle=stack.slice(stack.indexOf(w)).concat([w]);return;}
+     if(!state[w])dfs(w);
+   }
+   stack.pop();state[u]=2;
+ }
+ var sorted=nodes.slice().sort(function(a,b){return a-b;});
+ for(var i=0;i<sorted.length&&!cycle;i++)if(!state[sorted[i]])dfs(sorted[i]);
+ return cycle;
+}
+function topoOrder(nodes,edges){
+ var indeg=Object.create(null),adj=Object.create(null);
+ nodes.forEach(function(n){indeg[n]=0;adj[n]=[];});
+ edges.forEach(function(e){adj[e[0]].push(e[1]);indeg[e[1]]++;});
+ var ready=nodes.filter(function(n){return indeg[n]===0;})
+   .sort(function(a,b){return a-b;});
+ var out=[];
+ while(ready.length){
+   var u=ready.shift();out.push(u);
+   adj[u].forEach(function(w){
+     indeg[w]--;
+     if(indeg[w]===0){ready.push(w);ready.sort(function(a,b){return a-b;});}
+   });
+ }
+ return out.length===nodes.length?out:null;
+}
+function computeAll(v,csvText,csvSynthetic){
+ var errors=[],warnings=[],errorDetails={};
+ function need(cond,code,detail){
+   if(!cond&&errors.indexOf(code)<0){errors.push(code);
+     if(detail!==undefined)errorDetails[code]=String(detail).slice(0,80);}
+   return !!cond;
+ }
+ function rng(x,lo,hi,code){return need(fin(x)&&x>=lo&&x<=hi,code);}
+ function irng(x,lo,hi,code){return need(isInt(x)&&x>=lo&&x<=hi,code);}
+ /* M1 storage & pages */
+ irng(v.page_bytes,512,1048576,"1:page_bytes");
+ irng(v.page_header_bytes,0,65536,"1:page_header_bytes");
+ need(!isInt(v.page_bytes)||!isInt(v.page_header_bytes)||
+   v.page_header_bytes<v.page_bytes,"1:page_header_bytes");
+ irng(v.slot_bytes,0,64,"1:slot_bytes");
+ irng(v.tuple_header_bytes,0,1024,"1:tuple_header_bytes");
+ irng(v.int_cols,0,500,"1:int_cols");irng(v.bigint_cols,0,500,"1:bigint_cols");
+ rng(v.varchar_avg_bytes,0,100000,"1:varchar_avg_bytes");
+ irng(v.bool_cols,0,500,"1:bool_cols");irng(v.ts_cols,0,500,"1:ts_cols");
+ need([1,2,4,8,16].indexOf(v.align_bytes)>=0,"1:align_bytes");
+ rng(v.fill_factor_pct,10,100,"1:fill_factor_pct");
+ irng(v.table_rows,1,1000000000000,"1:table_rows");
+ var m1={};
+ /* typed column sizes: INT 4B, BIGINT 8B, VARCHAR avg payload + 2B length
+    prefix (labelled simplified), BOOL 1B, TIMESTAMP 8B */
+ m1.payloadBytes=v.int_cols*4+v.bigint_cols*8+
+   ((v.varchar_avg_bytes>0)?(v.varchar_avg_bytes+2):0)+v.bool_cols*1+v.ts_cols*8;
+ need(m1.payloadBytes>0,"1:no_columns");
+ m1.tupleRawBytes=v.tuple_header_bytes+m1.payloadBytes;
+ m1.tupleBytes=(fin(m1.tupleRawBytes)&&[1,2,4,8,16].indexOf(v.align_bytes)>=0)?
+   Math.ceil(m1.tupleRawBytes/v.align_bytes)*v.align_bytes:null;
+ m1.usableBytes=v.page_bytes-v.page_header_bytes;
+ m1.usableFillBytes=fin(m1.usableBytes)?Math.floor(m1.usableBytes*v.fill_factor_pct/100):null;
+ m1.tuplesPerPage=(fin(m1.tupleBytes)&&m1.tupleBytes>0&&fin(m1.usableFillBytes))?
+   Math.floor(m1.usableFillBytes/(m1.tupleBytes+v.slot_bytes)):null;
+ m1.tuplesPerPageNoFill=(fin(m1.tupleBytes)&&m1.tupleBytes>0&&fin(m1.usableBytes))?
+   Math.floor(m1.usableBytes/(m1.tupleBytes+v.slot_bytes)):null;
+ need(!(fin(m1.tuplesPerPage))||m1.tuplesPerPage>=1,"1:tuple_too_large",
+   fin(m1.tupleBytes)?("tuple "+m1.tupleBytes+"B + slot "+v.slot_bytes+
+     "B > usable "+m1.usableFillBytes+"B"):"");
+ m1.pages=(fin(m1.tuplesPerPage)&&m1.tuplesPerPage>=1&&isInt(v.table_rows))?
+   Math.ceil(v.table_rows/m1.tuplesPerPage):null;
+ m1.pagesNoFill=(fin(m1.tuplesPerPageNoFill)&&m1.tuplesPerPageNoFill>=1&&isInt(v.table_rows))?
+   Math.ceil(v.table_rows/m1.tuplesPerPageNoFill):null;
+ m1.tableMB=fin(m1.pages)?m1.pages*v.page_bytes/1e6:null;
+ m1.tableMiB=fin(m1.pages)?m1.pages*v.page_bytes/1048576:null;
+ m1.efficiencyPct=(fin(m1.pages)&&m1.pages>0&&fin(m1.tupleBytes))?
+   v.table_rows*m1.tupleBytes/(m1.pages*v.page_bytes)*100:null;
+ m1.bytesPerRowStored=fin(m1.pages)&&v.table_rows>0?
+   m1.pages*v.page_bytes/v.table_rows:null;
+ m1.freeSpacePct=100-v.fill_factor_pct;
+ /* free-by-fill space on the SAME per-tuple basis as the chart's other bars:
+    (usable - usable-at-fill) spread over the tuples that fit on the page */
+ m1.freePerTupleBytes=(fin(m1.usableBytes)&&fin(m1.usableFillBytes)&&
+   fin(m1.tuplesPerPage)&&m1.tuplesPerPage>=1)?
+   (m1.usableBytes-m1.usableFillBytes)/m1.tuplesPerPage:null;
+ /* M2 B+ tree index */
+ irng(v.idx_page_bytes,512,1048576,"2:idx_page_bytes");
+ irng(v.idx_header_bytes,0,65536,"2:idx_header_bytes");
+ need(!isInt(v.idx_page_bytes)||!isInt(v.idx_header_bytes)||
+   v.idx_header_bytes<v.idx_page_bytes,"2:idx_header_bytes");
+ irng(v.key_bytes,1,1024,"2:key_bytes");irng(v.ptr_bytes,1,64,"2:ptr_bytes");
+ irng(v.rid_bytes,1,64,"2:rid_bytes");
+ rng(v.idx_fill_pct,10,100,"2:idx_fill_pct");
+ irng(v.idx_keys,1,1000000000000000,"2:idx_keys");
+ irng(v.range_keys,0,1000000000000000,"2:range_keys");
+ /* a range scan cannot return more keys than the index holds: strict error,
+    never a silent cap (consistent with this lab's no-silent-fix rule) */
+ need(!isInt(v.range_keys)||!isInt(v.idx_keys)||v.range_keys<=v.idx_keys,
+   "2:range_keys",isInt(v.range_keys)&&isInt(v.idx_keys)?
+   ("range_keys "+v.range_keys+" > idx_keys "+v.idx_keys):"");
+ need(v.root_cached===0||v.root_cached===1,"2:root_cached");
+ irng(v.btree_order,2,50,"2:btree_order");
+ var m2={};
+ /* internal node: header + k*key + (k+1)*ptr <= page */
+ m2.maxInternalKeys=(isInt(v.idx_page_bytes)&&isInt(v.idx_header_bytes))?
+   Math.floor((v.idx_page_bytes-v.idx_header_bytes-v.ptr_bytes)/
+     (v.key_bytes+v.ptr_bytes)):null;
+ m2.fanout=fin(m2.maxInternalKeys)?m2.maxInternalKeys+1:null;
+ m2.leafCapacity=(isInt(v.idx_page_bytes)&&isInt(v.idx_header_bytes))?
+   Math.floor((v.idx_page_bytes-v.idx_header_bytes)/(v.key_bytes+v.rid_bytes)):null;
+ m2.effFanout=fin(m2.fanout)?Math.floor(m2.fanout*v.idx_fill_pct/100):null;
+ m2.effLeaf=fin(m2.leafCapacity)?Math.floor(m2.leafCapacity*v.idx_fill_pct/100):null;
+ need(!(fin(m2.effFanout)&&fin(m2.effLeaf))||(m2.effFanout>=2&&m2.effLeaf>=1),
+   "2:fanout",fin(m2.effFanout)?("eff fanout "+m2.effFanout+", eff leaf "+m2.effLeaf):"");
+ m2.leafPages=(fin(m2.effLeaf)&&m2.effLeaf>=1&&isInt(v.idx_keys))?
+   Math.ceil(v.idx_keys/m2.effLeaf):null;
+ m2.height=null;m2.totalPages=null;m2.levelCounts=[];
+ if(fin(m2.leafPages)&&fin(m2.effFanout)&&m2.effFanout>=2){
+   var lvl=m2.leafPages,levels=[lvl],guard=0;
+   while(lvl>1&&guard<64){lvl=Math.ceil(lvl/m2.effFanout);levels.push(lvl);guard++;}
+   m2.levelCounts=levels;m2.height=levels.length;
+   m2.totalPages=levels.reduce(function(a,b){return a+b;},0);
+ }
+ m2.indexMB=fin(m2.totalPages)?m2.totalPages*v.idx_page_bytes/1e6:null;
+ m2.lookupAccesses=fin(m2.height)?m2.height-(v.root_cached===1?1:0):null;
+ m2.lookupPlusHeap=fin(m2.lookupAccesses)?m2.lookupAccesses+1:null;
+ m2.rangeLeafPages=(fin(m2.effLeaf)&&m2.effLeaf>=1&&isInt(v.range_keys)&&
+   isInt(v.idx_keys)&&v.range_keys<=v.idx_keys)?
+   Math.ceil(v.range_keys/m2.effLeaf):null;
+ /* Empty range (range_keys=0): descend-and-inspect semantics, documented —
+    the scan still descends to the leaf where the range would start and
+    inspects it, so total = height - (root cached ? 1 : 0) (the descent
+    includes that first leaf) while range leaf pages scanned = 0.
+    Non-empty: descent to first leaf (height-1 levels above leaves, minus
+    cached root) + leaf pages scanned. */
+ m2.rangeTotalAccesses=(fin(m2.rangeLeafPages)&&fin(m2.height))?
+   (v.range_keys===0?m2.height-(v.root_cached===1?1:0):
+     m2.rangeLeafPages+Math.max(0,m2.height-1-(v.root_cached===1?1:0))):null;
+ var btKeys=parseIntList(v.btree_keys_text,200,-1000000000,1000000000);
+ need(!btKeys.error,"2:btree_keys_text",btKeys.detail||btKeys.error);
+ m2.edu=null;
+ if(!btKeys.error&&isInt(v.btree_order)&&v.btree_order>=2&&v.btree_order<=50){
+   var built=btBuild(btKeys.values,v.btree_order);
+   m2.edu={keys:btKeys.values,height:built.height,leaves:built.leaves,
+     splits:built.splits,levels:built.levels};
+ }
+ /* M3 buffer pool */
+ irng(v.frames,1,64,"3:frames");
+ var refs=parseIntList(v.refs_text,500,0,1000000000);
+ need(!refs.error,"3:refs_text",refs.detail||refs.error);
+ var m3={refCount:refs.error?null:refs.values.length,
+   distinctPages:refs.error?null:new Set(refs.values).size};
+ ["lru","fifo","clock"].forEach(function(p){
+   if(!refs.error&&isInt(v.frames)&&v.frames>=1&&v.frames<=64){
+     var sim=simulateBuffer(refs.values,v.frames,p);
+     m3[p+"Hits"]=sim.hits;m3[p+"Misses"]=sim.misses;
+     m3[p+"HitPct"]=refs.values.length?sim.hits/refs.values.length*100:null;
+     m3[p+"Final"]=sim.finalFrames;
+     if(p==="lru")m3.lruSteps=sim.steps;
+   }else{
+     m3[p+"Hits"]=null;m3[p+"Misses"]=null;m3[p+"HitPct"]=null;m3[p+"Final"]=[];
+   }
+ });
+ if(!m3.lruSteps)m3.lruSteps=[];
+ /* M4 query cost & selectivity */
+ irng(v.q_table_pages,1,1000000000000,"4:q_table_pages");
+ irng(v.q_table_rows,1,1000000000000000,"4:q_table_rows");
+ irng(v.ndv,1,1000000000000000,"4:ndv");
+ need([0,1,2].indexOf(v.pred_type)>=0,"4:pred_type");
+ rng(v.range_fraction_pct,0,100,"4:range_fraction_pct");
+ rng(v.hist_value,-1000000000000,1000000000000,"4:hist_value");
+ rng(v.seq_cost,0.001,1000,"4:seq_cost");
+ rng(v.random_cost,0.001,1000,"4:random_cost");
+ irng(v.idx_height,1,20,"4:idx_height");
+ irng(v.leaf_entries,1,1000000,"4:leaf_entries");
+ var m4={buckets:[]};
+ var histErr=null,histDetail="";
+ if(typeof v.hist_text!=="string"||v.hist_text.length>20000)histErr="too_large";
+ else{
+   var parts=v.hist_text.split(",").map(function(s){return s.trim();})
+     .filter(function(s){return s.length>0;});
+   if(!parts.length||parts.length>50)histErr="count";
+   else{
+     var sum=0,prevHi=null;
+     for(var bi=0;bi<parts.length&&!histErr;bi++){
+       var bm=/^(-?(0|[1-9][0-9]*)(\.[0-9]+)?)-(-?(0|[1-9][0-9]*)(\.[0-9]+)?):((0|[1-9][0-9]*)(\.[0-9]+)?)$/
+         .exec(parts[bi]);
+       if(!bm){histErr="bucket";histDetail=parts[bi].slice(0,40);break;}
+       var lo=parseFloat(bm[1]),hi=parseFloat(bm[4]),pct=parseFloat(bm[7]);
+       /* unbounded digit strings parse to Infinity: reject non-finite and
+          absurd magnitudes explicitly instead of leaking Infinity/NaN */
+       if(!fin(lo)||!fin(hi)||!fin(pct)||Math.abs(lo)>1e12||Math.abs(hi)>1e12||
+          (lo===0&&bm[1].charAt(0)==="-")||(hi===0&&bm[4].charAt(0)==="-")){
+         histErr="bucket";histDetail=parts[bi].slice(0,40);break;}
+       if(!(lo<hi)||pct<0||pct>100){histErr="bucket";histDetail=parts[bi].slice(0,40);break;}
+       if(prevHi!==null&&lo<prevHi){histErr="order";histDetail=parts[bi].slice(0,40);break;}
+       prevHi=hi;sum+=pct;
+       m4.buckets.push({lo:lo,hi:hi,pct:pct});
+     }
+     if(!histErr&&Math.abs(sum-100)>1e-9){histErr="sum";histDetail="sum="+sum;}
+     m4.histSumPct=histErr?null:sum;
+   }
+ }
+ need(!histErr,"4:hist_text",histDetail||histErr||"");
+ m4.eqSelectivity=isInt(v.ndv)&&v.ndv>=1?1/v.ndv:null;
+ m4.rangeSelectivity=fin(v.range_fraction_pct)?v.range_fraction_pct/100:null;
+ m4.histSelectivity=null;
+ if(!histErr&&fin(v.hist_value)){
+   var cum=0;
+   m4.buckets.forEach(function(b){
+     if(v.hist_value>=b.hi)cum+=b.pct;
+     else if(v.hist_value>b.lo)cum+=b.pct*(v.hist_value-b.lo)/(b.hi-b.lo);
+   });
+   m4.histSelectivity=cum/100; /* uniform within bucket, labelled simplified */
+ }
+ m4.selectivity=v.pred_type===0?m4.eqSelectivity:
+   (v.pred_type===1?m4.rangeSelectivity:m4.histSelectivity);
+ m4.estRows=(fin(m4.selectivity)&&isInt(v.q_table_rows))?
+   v.q_table_rows*m4.selectivity:null;
+ /* distinct heap pages touched: P*(1-(1-1/P)^est), Cardenas-style,
+    labelled simplified (uniform random placement, no correlation) */
+ function pagesTouched(P,est){
+   if(!fin(P)||!fin(est)||P<1||est<0)return null;
+   if(est===0)return 0;
+   if(P===1)return Math.min(1,est);
+   /* cap at min(P, est): with fractional est<1 the raw Cardenas value can
+      exceed est (you cannot touch more distinct pages than rows fetched) */
+   return Math.min(P,est,P*(-Math.expm1(est*Math.log1p(-1/P))));
+ }
+ m4.heapPagesTouched=pagesTouched(v.q_table_pages,m4.estRows);
+ m4.seqScanCost=(isInt(v.q_table_pages)&&fin(v.seq_cost))?
+   v.q_table_pages*v.seq_cost:null;
+ m4.indexScanCost=(fin(m4.heapPagesTouched)&&isInt(v.idx_height)&&fin(v.random_cost))?
+   (v.idx_height+m4.heapPagesTouched)*v.random_cost:null;
+ m4.indexOnlyCost=(fin(m4.estRows)&&isInt(v.idx_height)&&fin(v.random_cost)&&
+   fin(v.seq_cost)&&isInt(v.leaf_entries)&&v.leaf_entries>=1)?
+   v.idx_height*v.random_cost+Math.ceil(m4.estRows/v.leaf_entries)*v.seq_cost:null;
+ m4.cheapestPlan=null;
+ if(fin(m4.seqScanCost)&&fin(m4.indexScanCost)&&fin(m4.indexOnlyCost)){
+   var cand=[["seq",m4.seqScanCost],["index",m4.indexScanCost],
+     ["index_only",m4.indexOnlyCost]];
+   cand.sort(function(a,b){return a[1]-b[1];});
+   m4.cheapestPlan=cand[0][0];
+ }
+ m4.breakEvenSelectivity=null;m4.breakEvenRows=null;
+ if(isInt(v.q_table_pages)&&isInt(v.q_table_rows)&&fin(v.seq_cost)&&
+    fin(v.random_cost)&&isInt(v.idx_height)){
+   var costAt=function(sel){
+     return (v.idx_height+pagesTouched(v.q_table_pages,v.q_table_rows*sel))*
+       v.random_cost;};
+   /* exact ties count: costAt(1)===seq means break-even at 100%, not null;
+      the P=1 flat case lands here cleanly (costAt(0)<seq, costAt(1)===seq
+      only when weights make them equal) or in the 0 branch — never a
+      floating-point dust selectivity */
+   if(costAt(0)>=m4.seqScanCost){m4.breakEvenSelectivity=0;m4.breakEvenRows=0;}
+   else if(costAt(1)>=m4.seqScanCost){
+     var blo=0,bhi=1;
+     for(var it=0;it<100;it++){
+       var mid=(blo+bhi)/2;
+       if(costAt(mid)<m4.seqScanCost)blo=mid;else bhi=mid;
+     }
+     m4.breakEvenSelectivity=(blo+bhi)/2;
+     /* bisection dust on a flat cost curve is not a break-even: snap to 0 */
+     if(m4.breakEvenSelectivity<1e-25)m4.breakEvenSelectivity=0;
+     m4.breakEvenRows=m4.breakEvenSelectivity*v.q_table_rows;
+   } /* else index scan cheaper at every selectivity: break-even null */
+ }
+ if(isInt(v.ndv)&&isInt(v.q_table_rows)&&v.ndv>v.q_table_rows)
+   warnings.push("ndv_gt_rows");
+ if(fin(m4.indexScanCost)&&fin(m4.seqScanCost)&&m4.indexScanCost>m4.seqScanCost)
+   warnings.push("index_dearer");
+ /* M5 join algorithms (classic page-access formulas, labelled simplified) */
+ irng(v.r_pages,1,1000000000,"5:r_pages");irng(v.s_pages,1,1000000000,"5:s_pages");
+ irng(v.r_rows,1,1000000000000000,"5:r_rows");
+ irng(v.s_rows,1,1000000000000000,"5:s_rows");
+ irng(v.buffer_pages,3,1000000,"5:buffer_pages");
+ rng(v.join_sel,0,1,"5:join_sel");
+ need(v.sorted_r===0||v.sorted_r===1,"5:sorted_r");
+ need(v.sorted_s===0||v.sorted_s===1,"5:sorted_s");
+ var m5={};
+ var B=v.buffer_pages;
+ m5.bnlROuter=(isInt(v.r_pages)&&isInt(v.s_pages)&&isInt(B)&&B>=3)?
+   v.r_pages+Math.ceil(v.r_pages/(B-2))*v.s_pages:null;
+ m5.bnlSOuter=(isInt(v.r_pages)&&isInt(v.s_pages)&&isInt(B)&&B>=3)?
+   v.s_pages+Math.ceil(v.s_pages/(B-2))*v.r_pages:null;
+ m5.bnlCost=(fin(m5.bnlROuter)&&fin(m5.bnlSOuter))?
+   Math.min(m5.bnlROuter,m5.bnlSOuter):null;
+ m5.bnlOuter=fin(m5.bnlCost)?(m5.bnlROuter<=m5.bnlSOuter?"R":"S"):null;
+ m5.bnlOuterTie=(fin(m5.bnlROuter)&&fin(m5.bnlSOuter)&&
+   m5.bnlROuter===m5.bnlSOuter);
+ m5.hashBuildPages=(isInt(v.r_pages)&&isInt(v.s_pages))?
+   Math.min(v.r_pages,v.s_pages):null;
+ m5.hashPartitions=null;m5.hashLevels=null;m5.hashCost=null;
+ if(fin(m5.hashBuildPages)&&isInt(B)&&B>=3){
+   if(m5.hashBuildPages<=B-2){
+     m5.hashPartitions=1;m5.hashLevels=0;m5.hashCost=v.r_pages+v.s_pages;
+   }else{
+     m5.hashPartitions=Math.ceil(m5.hashBuildPages/(B-2));
+     m5.hashLevels=m5.hashPartitions<=B-1?1:
+       ceilEps(Math.log(m5.hashPartitions)/Math.log(B-1));
+     m5.hashCost=(2*m5.hashLevels+1)*(v.r_pages+v.s_pages);
+   }
+ }
+ function sortCost(pages,buffer,alreadySorted){
+   if(alreadySorted===1)return {cost:0,passes:0};
+   var runs=Math.ceil(pages/buffer);
+   if(runs<=1)return {cost:2*pages,passes:0};
+   var mp=ceilEps(Math.log(runs)/Math.log(buffer-1));
+   return {cost:2*pages*(1+mp),passes:mp};
+ }
+ m5.sortRCost=null;m5.sortSCost=null;m5.sortRPasses=null;m5.sortSPasses=null;
+ if(isInt(v.r_pages)&&isInt(v.s_pages)&&isInt(B)&&B>=3){
+   var sr=sortCost(v.r_pages,B,v.sorted_r),ss=sortCost(v.s_pages,B,v.sorted_s);
+   m5.sortRCost=sr.cost;m5.sortRPasses=sr.passes;
+   m5.sortSCost=ss.cost;m5.sortSPasses=ss.passes;
+ }
+ m5.smjCost=(fin(m5.sortRCost)&&fin(m5.sortSCost))?
+   m5.sortRCost+m5.sortSCost+v.r_pages+v.s_pages:null;
+ m5.cheapestJoin=null;m5.cheapestJoinCost=null;m5.cheapestJoinTies=[];
+ if(fin(m5.bnlCost)&&fin(m5.hashCost)&&fin(m5.smjCost)){
+   var jc=[["bnl",m5.bnlCost],["hash",m5.hashCost],["smj",m5.smjCost]];
+   jc.sort(function(a,b){return a[1]-b[1];});
+   m5.cheapestJoin=jc[0][0];m5.cheapestJoinCost=jc[0][1];
+   /* every algorithm tied at the cheapest cost, never silently dropped */
+   m5.cheapestJoinTies=jc.filter(function(x){return x[1]===jc[0][1];})
+     .map(function(x){return x[0];});
+ }
+ m5.outputRows=(isInt(v.r_rows)&&isInt(v.s_rows)&&fin(v.join_sel))?
+   v.r_rows*v.s_rows*v.join_sel:null;
+ m5.outputPages=(fin(m5.outputRows)&&isInt(v.r_rows)&&isInt(v.r_pages)&&v.r_rows>0)?
+   Math.ceil(m5.outputRows/(v.r_rows/v.r_pages)):null;
+ if(fin(m5.hashLevels)&&m5.hashLevels>1)warnings.push("hash_recursive");
+ /* M6 transactions & serializability */
+ var m6={ops:[],txns:[],committedTxns:[],abortedTxns:[],edges:[],
+   conflictPairs:null,cycle:null,topo:null,
+   serializable:null,recoverable:null,strict:null,
+   recoverViolations:[],strictViolations:[],readFromCount:null};
+ var schedErr=null,schedDetail="";
+ if(typeof v.schedule_text!=="string"||v.schedule_text.length>20000)
+   schedErr="too_large";
+ else{
+   var toks=v.schedule_text.split(/\s+/).filter(function(s){return s.length>0;});
+   if(!toks.length)schedErr="empty";
+   else if(toks.length>200)schedErr="too_many";
+   else{
+     var ended=Object.create(null),txnSet=Object.create(null);
+     for(var ti=0;ti<toks.length&&!schedErr;ti++){
+       var tok=toks[ti];
+       var om=/^([RW])([0-9]{1,6})\(([A-Za-z0-9_]{1,16})\)$/.exec(tok);
+       var cm=/^([CA])([0-9]{1,6})$/.exec(tok);
+       if(om){
+         /* transaction ids start at 1, no leading zeros (R0/R01 rejected) */
+         if(om[2]==="0"||(om[2].length>1&&om[2].charAt(0)==="0")){
+           schedErr="token";schedDetail=tok;break;}
+         var txn=+om[2];
+         if(ended[txn]){schedErr="after_end";schedDetail=tok;break;}
+         txnSet[txn]=true;
+         m6.ops.push({type:om[1],txn:txn,item:om[3],pos:ti});
+       }else if(cm){
+         if(cm[2]==="0"||(cm[2].length>1&&cm[2].charAt(0)==="0")){
+           schedErr="token";schedDetail=tok;break;}
+         var txn2=+cm[2];
+         if(ended[txn2]){schedErr="after_end";schedDetail=tok;break;}
+         ended[txn2]=cm[1];txnSet[txn2]=true;
+         m6.ops.push({type:cm[1],txn:txn2,item:null,pos:ti});
+       }else{schedErr="token";schedDetail=tok.slice(0,40);}
+     }
+     if(!schedErr){
+       m6.txns=Object.keys(txnSet).map(Number).sort(function(a,b){return a-b;});
+       if(m6.txns.length>50)schedErr="too_many_txns";
+     }
+   }
+ }
+ need(!schedErr,"6:schedule_text",schedDetail||schedErr||"");
+ if(!schedErr){
+   /* Committed projection (documented): aborted transactions are excluded
+      from the precedence graph, the serializable verdict and the serial
+      order — their effects are undone, so they cannot make the committed
+      history non-serializable. Recoverability/strictness below still scan
+      the whole schedule (labelled simplified checks). */
+   var endState6=Object.create(null);
+   m6.ops.forEach(function(o){
+     if(o.type==="C")endState6[o.txn]="C";
+     if(o.type==="A")endState6[o.txn]="A";
+   });
+   m6.abortedTxns=m6.txns.filter(function(t){return endState6[t]==="A";});
+   m6.committedTxns=m6.txns.filter(function(t){return endState6[t]!=="A";});
+   var abortedSet6=Object.create(null);
+   m6.abortedTxns.forEach(function(t){abortedSet6[t]=true;});
+   var edgeSet=Object.create(null),pairs=0;
+   for(var i6=0;i6<m6.ops.length;i6++)for(var j6=i6+1;j6<m6.ops.length;j6++){
+     var a6=m6.ops[i6],b6=m6.ops[j6];
+     if(!a6.item||a6.item!==b6.item||a6.txn===b6.txn)continue;
+     if(abortedSet6[a6.txn]||abortedSet6[b6.txn])continue;
+     if(a6.type==="W"||b6.type==="W"){
+       pairs++;
+       edgeSet[a6.txn+"->"+b6.txn]=[a6.txn,b6.txn];
+     }
+   }
+   m6.conflictPairs=pairs;
+   m6.edges=Object.keys(edgeSet).map(function(k){return edgeSet[k];})
+     .sort(function(x,y){return x[0]-y[0]||x[1]-y[1];});
+   m6.cycle=findCycle(m6.committedTxns,m6.edges);
+   m6.serializable=!m6.cycle;
+   m6.topo=m6.serializable?topoOrder(m6.committedTxns,m6.edges):null;
+   /* recoverability + strictness: simplified labelled checks */
+   var commitPos=Object.create(null),endPos=Object.create(null);
+   m6.ops.forEach(function(o){
+     if(o.type==="C")commitPos[o.txn]=o.pos;
+     if(o.type==="C"||o.type==="A")endPos[o.txn]=o.pos;
+   });
+   var readFrom=0;
+   var recoverSeen=Object.create(null);
+   m6.ops.forEach(function(o){
+     if(o.type!=="R")return;
+     /* walk back from the read: the FIRST write to the item decides.
+        - the reader's own intervening write means it reads its own value
+          (no read-from, no violation);
+        - an aborted writer's write is undone, so it is skipped as a
+          source and the walk continues to the earlier writer. */
+     var writer=null;
+     for(var pi=o.pos-1;pi>=0;pi--){
+       var p=m6.ops[pi];
+       if(p.type!=="W"||p.item!==o.item)continue;
+       if(p.txn===o.txn){writer=null;break;}
+       if(abortedSet6[p.txn])continue;
+       writer=p.txn;break;
+     }
+     if(writer!==null){
+       readFrom++;
+       if(commitPos[o.txn]!==undefined&&
+          (commitPos[writer]===undefined||commitPos[writer]>commitPos[o.txn])){
+         var rkey=o.txn+"|"+writer+"|"+o.item;
+         if(!recoverSeen[rkey]){recoverSeen[rkey]=true;
+           m6.recoverViolations.push({reader:o.txn,writer:writer,item:o.item});}
+       }
+     }
+   });
+   m6.readFromCount=readFrom;
+   m6.recoverable=m6.recoverViolations.length===0;
+   var strictSeen=Object.create(null);
+   m6.ops.forEach(function(o){
+     if(o.type!=="W")return;
+     var until=endPos[o.txn]!==undefined?endPos[o.txn]:Infinity;
+     m6.ops.forEach(function(p){
+       if(p.pos>o.pos&&p.pos<until&&p.item===o.item&&p.txn!==o.txn&&
+          (p.type==="R"||p.type==="W")){
+         var skey=o.txn+"|"+p.txn+"|"+o.item+"|"+p.type;
+         if(!strictSeen[skey]){strictSeen[skey]=true;
+           m6.strictViolations.push({writer:o.txn,other:p.txn,item:o.item,kind:p.type});}
+       }
+     });
+   });
+   if(m6.strictViolations.length>50)
+     m6.strictViolations=m6.strictViolations.slice(0,50);
+   m6.strict=m6.strictViolations.length===0;
+   if(!m6.serializable)warnings.push("not_serializable");
+   if(!m6.recoverable)warnings.push("not_recoverable");
+   if(!m6.strict)warnings.push("not_strict");
+ }
+ /* M7 locking & deadlock */
+ var m7={held:[],waiting:[],waitEdges:[],compatibleWaiting:[],
+   heldConflicts:[],cycle:null,cycles:[],cycleCount:null,deadlock:null,
+   victimByCost:null,victimFewestLocks:null,victimYoungest:null,
+   recommendedVictim:null,costs:Object.create(null),
+   heldCountByTxn:Object.create(null)};
+ var lockErr=null,lockDetail="";
+ var lockLines=textLines(v.locks_text,20000);
+ if(lockLines===null)lockErr="too_large";
+ else if(!lockLines.length)lockErr="empty";
+ else if(lockLines.length>200)lockErr="too_many";
+ else{
+   var seenLock=Object.create(null);
+   for(var li=0;li<lockLines.length&&!lockErr;li++){
+     var lm=/^T([0-9]{1,6})\s+([A-Za-z0-9_]{1,16})\s+([SX])\s+(held|waiting)$/
+       .exec(lockLines[li]);
+     if(!lm){lockErr="line";lockDetail=lockLines[li].slice(0,60);break;}
+     if(lm[1]==="0"||(lm[1].length>1&&lm[1].charAt(0)==="0")){
+       lockErr="line";lockDetail=lockLines[li].slice(0,60);break;}
+     var rec={txn:+lm[1],resource:lm[2],mode:lm[3],state:lm[4]};
+     var key7=rec.txn+"|"+rec.resource+"|"+rec.state;
+     if(seenLock[key7]){lockErr="duplicate";lockDetail=lockLines[li].slice(0,60);break;}
+     seenLock[key7]=true;
+     if(rec.state==="held"){m7.held.push(rec);
+       m7.heldCountByTxn[rec.txn]=(m7.heldCountByTxn[rec.txn]||0)+1;}
+     else m7.waiting.push(rec);
+   }
+ }
+ need(!lockErr,"7:locks_text",lockDetail||lockErr||"");
+ var costErr=null,costDetail="";
+ var costLines=textLines(v.txn_costs_text,5000);
+ if(costLines===null)costErr="too_large";
+ else if(costLines.length>50)costErr="too_many";
+ else{
+   for(var ci=0;ci<costLines.length&&!costErr;ci++){
+     var cm7=/^T([0-9]{1,6})=((0|[1-9][0-9]*)(\.[0-9]+)?)$/.exec(costLines[ci]);
+     if(!cm7){costErr="line";costDetail=costLines[ci].slice(0,60);break;}
+     if(cm7[1]==="0"||(cm7[1].length>1&&cm7[1].charAt(0)==="0")){
+       costErr="line";costDetail=costLines[ci].slice(0,60);break;}
+     var costVal=parseFloat(cm7[2]);
+     /* a 400-digit cost parses to Infinity: reject non-finite/huge costs,
+        and duplicate T<n> lines are an error, never silent last-wins */
+     if(!fin(costVal)||costVal>1e15){
+       costErr="line";costDetail=costLines[ci].slice(0,60);break;}
+     if(m7.costs[+cm7[1]]!==undefined){
+       costErr="duplicate";costDetail=costLines[ci].slice(0,60);break;}
+     m7.costs[+cm7[1]]=costVal;
+   }
+ }
+ need(!costErr,"7:txn_costs_text",costDetail||costErr||"");
+ if(!lockErr){
+   function conflicts(mA,mB){return mA==="X"||mB==="X";}
+   m7.waiting.forEach(function(w){
+     var blockers=m7.held.filter(function(h){
+       return h.resource===w.resource&&h.txn!==w.txn&&conflicts(w.mode,h.mode);});
+     if(!blockers.length)m7.compatibleWaiting.push(w);
+     blockers.forEach(function(h){
+       m7.waitEdges.push({from:w.txn,to:h.txn,resource:w.resource,
+         waitMode:w.mode,heldMode:h.mode});
+     });
+   });
+   for(var hi7=0;hi7<m7.held.length;hi7++)
+     for(var hj7=hi7+1;hj7<m7.held.length;hj7++){
+       var ha=m7.held[hi7],hb=m7.held[hj7];
+       if(ha.resource===hb.resource&&ha.txn!==hb.txn&&conflicts(ha.mode,hb.mode))
+         m7.heldConflicts.push({a:ha.txn,b:hb.txn,resource:ha.resource});
+     }
+   var txnSet7=Object.create(null);
+   m7.held.concat(m7.waiting).forEach(function(r){txnSet7[r.txn]=true;});
+   var nodes7=Object.keys(txnSet7).map(Number);
+   var edgePairs7=m7.waitEdges.map(function(e){return [e.from,e.to];});
+   /* every disjoint deadlock cycle (one per SCC, capped at 10), not just
+      the first: cycle = first, cycles = all, cycleCount = how many */
+   m7.cycles=findCycles(nodes7,edgePairs7,10);
+   m7.cycle=m7.cycles.length?m7.cycles[0]:null;
+   m7.cycleCount=m7.cycles.length;
+   m7.deadlock=!!m7.cycle;
+   if(m7.cycle){
+     var cycTxns=m7.cycle.slice(0,-1);
+     var withCost=cycTxns.filter(function(t){return fin(m7.costs[t]);});
+     if(withCost.length===cycTxns.length&&withCost.length)
+       m7.victimByCost=withCost.slice().sort(function(a,b){
+         return m7.costs[a]-m7.costs[b]||a-b;})[0];
+     m7.victimFewestLocks=cycTxns.slice().sort(function(a,b){
+       return (m7.heldCountByTxn[a]||0)-(m7.heldCountByTxn[b]||0)||a-b;})[0];
+     m7.victimYoungest=Math.max.apply(null,cycTxns);
+     m7.recommendedVictim=m7.victimByCost!==null?m7.victimByCost:
+       m7.victimFewestLocks;
+   }
+   if(m7.deadlock)warnings.push("deadlock");
+   if(m7.compatibleWaiting.length)warnings.push("waiting_compatible");
+   if(m7.heldConflicts.length)warnings.push("held_conflict");
+ }
+ /* M8 WAL & recovery (ARIES-lite, labelled simplified — not full ARIES) */
+ irng(v.flushed_lsn,0,1000000000,"8:flushed_lsn");
+ var m8={records:[],winners:[],losers:[],aborted:[],dirtyPages:[],
+   redoStartLsn:null,redoActions:[],undoActions:[],clrCount:null,
+   checkpointLsn:null,analysisScanned:null,finalPages:Object.create(null)};
+ var walErr=null,walDetail="";
+ var walLines=textLines(v.wal_text,100000);
+ if(walLines===null)walErr="too_large";
+ else if(!walLines.length)walErr="empty";
+ else if(walLines.length>500)walErr="too_many";
+ else{
+   var lastLsn=-1,txnState8=Object.create(null),txnSet8=Object.create(null);
+   for(var wi=0;wi<walLines.length&&!walErr;wi++){
+     var line8=walLines[wi];
+     var um=/^([0-9]{1,10})\s+T([0-9]{1,6})\s+([A-Za-z0-9_]{1,16})\s+(-?(0|[1-9][0-9]*)(\.[0-9]+)?)\s+(-?(0|[1-9][0-9]*)(\.[0-9]+)?)$/.exec(line8);
+     var em=/^([0-9]{1,10})\s+T([0-9]{1,6})\s+(COMMIT|ABORT)$/.exec(line8);
+     var km=/^([0-9]{1,10})\s+CHECKPOINT$/.exec(line8);
+     var lsn=null,rec8=null;
+     if(um){lsn=+um[1];rec8={lsn:lsn,type:"update",txn:+um[2],page:um[3],
+       before:parseFloat(um[4]),after:parseFloat(um[7])};}
+     else if(em){lsn=+em[1];rec8={lsn:lsn,type:em[3].toLowerCase(),txn:+em[2]};}
+     else if(km){lsn=+km[1];rec8={lsn:lsn,type:"checkpoint"};}
+     else{walErr="line";walDetail=line8.slice(0,60);break;}
+     /* txn ids start at 1 with no leading zeros (T0/T01 rejected, so T01
+        can never silently merge into T1); before/after values must be
+        finite and bounded (a 400-digit value parses to Infinity) */
+     var txnDigits=um?um[2]:(em?em[2]:null);
+     if(txnDigits!==null&&(txnDigits==="0"||
+        (txnDigits.length>1&&txnDigits.charAt(0)==="0"))){
+       walErr="line";walDetail=line8.slice(0,60);break;}
+     if(rec8.type==="update"&&(!fin(rec8.before)||!fin(rec8.after)||
+        Math.abs(rec8.before)>1e15||Math.abs(rec8.after)>1e15||
+        (rec8.before===0&&um[4].charAt(0)==="-")||
+        (rec8.after===0&&um[7].charAt(0)==="-"))){
+       walErr="line";walDetail=line8.slice(0,60);break;}
+     if(lsn<=lastLsn){walErr="lsn_order";walDetail=line8.slice(0,60);break;}
+     lastLsn=lsn;
+     if(rec8.txn!==undefined){
+       txnSet8[rec8.txn]=true;
+       if(txnState8[rec8.txn]){walErr="after_end";walDetail=line8.slice(0,60);break;}
+       if(rec8.type==="commit"||rec8.type==="abort")
+         txnState8[rec8.txn]=rec8.type;
+     }
+     m8.records.push(rec8);
+   }
+   if(!walErr&&Object.keys(txnSet8).length>100)walErr="too_many_txns";
+ }
+ need(!walErr,"8:wal_text",walDetail||walErr||"");
+ if(!walErr){
+   var committed=Object.create(null),abortedSet=Object.create(null),
+     activeTxns=Object.create(null),dirty=Object.create(null);
+   m8.records.forEach(function(r){
+     if(r.type==="update"){
+       activeTxns[r.txn]=true;
+       if(!dirty[r.page])dirty[r.page]={page:r.page,recLsn:r.lsn,lastLsn:r.lsn};
+       else dirty[r.page].lastLsn=r.lsn;
+     }
+     if(r.type==="commit")committed[r.txn]=true;
+     if(r.type==="abort")abortedSet[r.txn]=true;
+     if(r.type==="checkpoint")m8.checkpointLsn=r.lsn;
+   });
+   m8.winners=Object.keys(committed).map(Number).sort(function(a,b){return a-b;});
+   m8.aborted=Object.keys(abortedSet).map(Number).sort(function(a,b){return a-b;});
+   m8.losers=Object.keys(activeTxns).map(Number)
+     .filter(function(t){return !committed[t]&&!abortedSet[t];})
+     .sort(function(a,b){return a-b;});
+   m8.dirtyPages=Object.keys(dirty).map(function(k){return dirty[k];})
+     .sort(function(a,b){return a.recLsn-b.recLsn;});
+   m8.redoStartLsn=m8.dirtyPages.length?
+     Math.min.apply(null,m8.dirtyPages.map(function(d){return d.recLsn;})):null;
+   /* redo repeating history for updates after the labelled simplified
+      flushed-through LSN; aborted txns' updates are redone too, then
+      losers are undone (aborted assumed already undone, labelled) */
+   m8.redoActions=m8.records.filter(function(r){
+     return r.type==="update"&&r.lsn>v.flushed_lsn;})
+     .map(function(r){return {lsn:r.lsn,txn:r.txn,page:r.page,apply:r.after};});
+   var loserSet=Object.create(null);m8.losers.forEach(function(t){loserSet[t]=true;});
+   m8.undoActions=m8.records.filter(function(r){
+     return r.type==="update"&&loserSet[r.txn];})
+     .slice().reverse()
+     .map(function(r){return {lsn:r.lsn,txn:r.txn,page:r.page,restore:r.before};});
+   m8.clrCount=m8.undoActions.length;
+   m8.analysisScanned=m8.checkpointLsn!==null?
+     m8.records.filter(function(r){return r.lsn>=m8.checkpointLsn;}).length:
+     m8.records.length;
+   /* Final page values, in order:
+      1. seed each page from the first before-image seen;
+      2. flushed baseline: updates with LSN <= flushed_lsn are already on
+         disk, so apply their after-images (they are not redo actions);
+      3. redo repeating history (LSN > flushed_lsn);
+      4. aborted transactions: restore before-images in reverse LSN order
+         (their writes are undone; NOT counted as loser undo/CLR);
+      5. loser undo in reverse LSN order.
+      Dirty-page list / redo-start stay on the whole-log analysis model
+      (documented): recLSN is the first update LSN in the log, independent
+      of the flushed-through simplification used for redo. */
+   var finalPages=Object.create(null);
+   m8.records.forEach(function(r){
+     if(r.type==="update"&&finalPages[r.page]===undefined)
+       finalPages[r.page]=r.before;
+   });
+   m8.records.forEach(function(r){
+     if(r.type==="update"&&r.lsn<=v.flushed_lsn)finalPages[r.page]=r.after;
+   });
+   m8.redoActions.forEach(function(a){finalPages[a.page]=a.apply;});
+   m8.records.filter(function(r){
+     return r.type==="update"&&abortedSet[r.txn];})
+     .slice().reverse()
+     .forEach(function(r){finalPages[r.page]=r.before;});
+   m8.undoActions.forEach(function(a){finalPages[a.page]=a.restore;});
+   m8.finalPages=finalPages;
+   m8.redoCount=m8.redoActions.length;
+   m8.undoCount=m8.undoActions.length;
+ }
+ /* M9 normalization */
+ var m9={attrs:[],fds:[],candidateKeys:[],primeAttrs:[],nonPrimeAttrs:[],
+   closureQuery:null,closureResult:[],viol2nf:[],viol3nfFds:[],violBcnfFds:[],
+   bcnfViolatingSubsets:null,nf3ViolatingSubsets:null,
+   is2nf:null,is3nf:null,isBcnf:null,highestNf:null};
+ var attrErr=null,attrDetail="";
+ if(typeof v.attrs_text!=="string"||v.attrs_text.length>5000)attrErr="too_large";
+ else{
+   var attrParts=v.attrs_text.split(",").map(function(s){return s.trim();});
+   if(!attrParts.length||attrParts.some(function(s){return !s;}))attrErr="empty";
+   else if(attrParts.length>10){attrErr="too_many";attrDetail=String(attrParts.length);}
+   else{
+     var seenAttr=Object.create(null);
+     for(var ai=0;ai<attrParts.length&&!attrErr;ai++){
+       if(!/^[A-Za-z][A-Za-z0-9_]{0,15}$/.test(attrParts[ai])){
+         attrErr="name";attrDetail=attrParts[ai].slice(0,40);break;}
+       if(seenAttr[attrParts[ai]]){attrErr="duplicate";attrDetail=attrParts[ai];break;}
+       seenAttr[attrParts[ai]]=true;m9.attrs.push(attrParts[ai]);
+     }
+   }
+ }
+ need(!attrErr,"9:attrs_text",attrDetail||attrErr||"");
+ function parseAttrSide(text){
+   /* "A,B" comma form, or concatenated form "AB" when every character is a
+      single-character attribute of R (documented). Exact attribute-name
+      match wins first: with R(A,B,AB), "AB" is the attribute AB, never
+      A+B (exact-match-first, documented) — write "A,B" for the pair. */
+   var t=text.trim();
+   if(!t)return null;
+   var names;
+   if(t.indexOf(",")>=0)names=t.split(",").map(function(s){return s.trim();});
+   else if(m9.attrs.indexOf(t)>=0){
+     /* exact attribute name wins over the concatenated reading, always:
+        with R(A,B,AB), "AB" is attribute AB; write "A,B" for the pair */
+     names=[t];
+   }
+   else if(t.length>1&&t.split("").every(function(ch){
+     return m9.attrs.indexOf(ch)>=0;}))names=t.split("");
+   else names=[t];
+   var uniq=[];
+   for(var i9=0;i9<names.length;i9++){
+     if(m9.attrs.indexOf(names[i9])<0)return null;
+     if(uniq.indexOf(names[i9])<0)uniq.push(names[i9]);
+   }
+   return uniq.length?uniq:null;
+ }
+ var fdErr=null,fdDetail="";
+ if(!attrErr){
+   var fdLines=textLines(v.fds_text,20000);
+   if(fdLines===null)fdErr="too_large";
+   else if(fdLines.length>50)fdErr="too_many";
+   else{
+     var seenFd=Object.create(null);
+     for(var fi=0;fi<fdLines.length&&!fdErr;fi++){
+       var sides=fdLines[fi].split("->");
+       if(sides.length!==2){fdErr="line";fdDetail=fdLines[fi].slice(0,60);break;}
+       var lhs=parseAttrSide(sides[0]),rhs=parseAttrSide(sides[1]);
+       if(!lhs||!rhs){fdErr="line";fdDetail=fdLines[fi].slice(0,60);break;}
+       /* duplicate FD lines (same LHS/RHS sets) are deduplicated so
+          offenders are never listed twice */
+       var fdKey=lhs.slice().sort().join(",")+"->"+rhs.slice().sort().join(",");
+       if(!seenFd[fdKey]){seenFd[fdKey]=true;
+         m9.fds.push({lhs:lhs,rhs:rhs,text:fdLines[fi]});}
+     }
+   }
+ }
+ need(!fdErr,"9:fds_text",fdDetail||fdErr||"");
+ var closureErr=null;
+ if(!attrErr&&!fdErr){
+   m9.closureQuery=parseAttrSide(typeof v.closure_of==="string"?v.closure_of:"");
+   if(!m9.closureQuery)closureErr="closure";
+ }
+ need(!closureErr,"9:closure_of",typeof v.closure_of==="string"?v.closure_of.slice(0,40):"");
+ if(!attrErr&&!fdErr&&!closureErr){
+   var closureOf=function(seed){
+     var set=Object.create(null);seed.forEach(function(a){set[a]=true;});
+     var changed=true;
+     while(changed){
+       changed=false;
+       m9.fds.forEach(function(fd){
+         if(fd.lhs.every(function(a){return set[a];}))
+           fd.rhs.forEach(function(a){
+             if(!set[a]){set[a]=true;changed=true;}});
+       });
+     }
+     return m9.attrs.filter(function(a){return set[a];});
+   };
+   var isSuper=function(seed){return closureOf(seed).length===m9.attrs.length;};
+   m9.closureResult=closureOf(m9.closureQuery);
+   /* candidate keys: subsets by increasing size, skip supersets of keys */
+   var n9=m9.attrs.length,keys=[];
+   for(var size=1;size<=n9;size++){
+     var idxs=[];
+     (function gen(start,depth){
+       if(depth===size){
+         var subset=idxs.map(function(i){return m9.attrs[i];});
+         var hasKeySubset=keys.some(function(k){
+           return k.every(function(a){return subset.indexOf(a)>=0;});});
+         if(!hasKeySubset&&isSuper(subset))keys.push(subset);
+         return;
+       }
+       for(var s9=start;s9<=n9-(size-depth);s9++){
+         idxs.push(s9);gen(s9+1,depth+1);idxs.pop();
+       }
+     })(0,0);
+   }
+   m9.candidateKeys=keys;
+   var primeSet=Object.create(null);
+   keys.forEach(function(k){k.forEach(function(a){primeSet[a]=true;});});
+   m9.primeAttrs=m9.attrs.filter(function(a){return primeSet[a];});
+   m9.nonPrimeAttrs=m9.attrs.filter(function(a){return !primeSet[a];});
+   /* 2NF: non-prime attribute determined by a proper subset of some key */
+   var viol2Set=Object.create(null);
+   keys.forEach(function(k){
+     var kn=k.length;
+     for(var mask=1;mask<(1<<kn)-1;mask++){
+       var sub=k.filter(function(_,i){return mask&(1<<i);});
+       closureOf(sub).forEach(function(a){
+         if(sub.indexOf(a)<0&&!primeSet[a]){
+           var key9=sub.join(",")+"->"+a;
+           if(!viol2Set[key9]){viol2Set[key9]=true;
+             m9.viol2nf.push({subset:sub,attr:a,key:k});}
+         }
+       });
+     }
+   });
+   if(m9.viol2nf.length>50)m9.viol2nf=m9.viol2nf.slice(0,50);
+   /* 3NF / BCNF on the given FDs (offenders listed) */
+   m9.fds.forEach(function(fd){
+     var nontrivial=fd.rhs.filter(function(a){return fd.lhs.indexOf(a)<0;});
+     if(!nontrivial.length)return;
+     if(!isSuper(fd.lhs)){
+       if(m9.violBcnfFds.indexOf(fd.text)<0)m9.violBcnfFds.push(fd.text);
+       if(nontrivial.some(function(a){return !primeSet[a];})&&
+          m9.viol3nfFds.indexOf(fd.text)<0)
+         m9.viol3nfFds.push(fd.text);
+     }
+   });
+   /* exact subset scan for implied-FD violations (attrs capped at 10) */
+   var bcnfBad=0,nf3Bad=0;
+   for(var mask9=1;mask9<(1<<n9);mask9++){
+     var sub9=m9.attrs.filter(function(_,i){return mask9&(1<<i);});
+     var cl=closureOf(sub9);
+     var added=cl.filter(function(a){return sub9.indexOf(a)<0;});
+     if(added.length&&cl.length<n9){
+       bcnfBad++;
+       if(added.some(function(a){return !primeSet[a];}))nf3Bad++;
+     }
+   }
+   m9.bcnfViolatingSubsets=bcnfBad;
+   m9.nf3ViolatingSubsets=nf3Bad;
+   m9.isBcnf=bcnfBad===0;
+   m9.is3nf=nf3Bad===0;
+   m9.is2nf=m9.viol2nf.length===0;
+   m9.highestNf=m9.isBcnf?"BCNF":(m9.is3nf?"3NF":(m9.is2nf?"2NF":"1NF"));
+   if(!m9.isBcnf)warnings.push("bcnf_violation");
+ }
+ /* M10 strict CSV */
+ var csv=parseCsv(csvText);
+ var m10={csv:csv,synthetic:!!csvSynthetic};
+ if(csv.fatal)errors.push("10:csv_"+csv.fatal);
+ else if(!csv.stats)errors.push("10:csv_no_valid");
+ /* Per-module invalidation: a module with any error shows — everywhere.
+    Warnings from invalid modules are suppressed. */
+ var _warnModule={ndv_gt_rows:4,index_dearer:4,hash_recursive:5,
+   not_serializable:6,not_recoverable:6,not_strict:6,deadlock:7,
+   waiting_compatible:7,held_conflict:7,bcnf_violation:9};
+ var _invalid={};
+ errors.forEach(function(e){_invalid[+e.split(":")[0]]=true;});
+ warnings=warnings.filter(function(w,i){
+   return warnings.indexOf(w)===i&&!_invalid[_warnModule[w]];});
+ [m1,m2,m3,m4,m5,m6,m7,m8,m9].forEach(function(mm,idx){
+   if(!_invalid[idx+1])return;
+   Object.keys(mm).forEach(function(k){
+     if(Array.isArray(mm[k]))mm[k]=[];
+     else if(typeof mm[k]==="number"||typeof mm[k]==="boolean"||
+       typeof mm[k]==="string")mm[k]=null;
+     else if(mm[k]&&typeof mm[k]==="object")mm[k]=null;
+   });
+ });
+ if(_invalid[10]&&m10.csv)m10.csv.stats=null;
+ var kpis=[
+   m1.tuplesPerPage,m1.tableMB,m2.height,m2.lookupAccesses,m3.lruHitPct,
+   m4.estRows,m5.cheapestJoinCost,
+   m6.serializable===null?null:(m6.serializable?1:0),
+   m7.deadlock===null?null:(m7.deadlock?1:0),
+   fin(m8.redoCount)?m8.redoCount:null,
+   _invalid[9]?null:m9.candidateKeys.length,
+   m9.isBcnf===null?null:(m9.isBcnf?1:0),
+   csv.stats?csv.stats.p95:null,
+   csv.stats?csv.stats.bufferHitRatioPct:null
+ ];
+ kpis=kpis.map(function(x){return fin(x)?x:null;});
+ if(errors.length)kpis=kpis.map(function(){return null;});
+ return {errors:errors,warnings:warnings,errorDetails:errorDetails,
+   m1:m1,m2:m2,m3:m3,m4:m4,m5:m5,m6:m6,m7:m7,m8:m8,m9:m9,m10:m10,kpis:kpis};
+}
+/*PURE-END*/
+</script>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var lang="ar";
+function T(ar,en){return lang==="ar"?ar:en;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmt(x,dec){
+ if(x===null||x===undefined||(typeof x==="number"&&!isFinite(x)))return "—";
+ if(typeof x==="string")return x;
+ if(typeof x==="boolean")return x?T("نعم","YES"):T("لا","NO");
+ if(x===0)x=0; /* normalise -0 */
+ var ax=Math.abs(x);
+ if(ax>0&&ax<Math.pow(10,-dec)/2){
+   if(ax<1e-6)return x.toExponential(3);
+   dec=Math.min(12,Math.ceil(-Math.log10(ax))+2);
+ }
+ var out=x.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+ /* a value below 100 must never round up to 100.0000 (false precision) */
+ while(x<100&&x>99&&parseFloat(out.replace(/,/g,""))>=100&&dec<6){
+   dec++;out=x.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+ }
+ /* never display exactly 100 unless the value really is >= 100 */
+ if(x<100&&parseFloat(out.replace(/,/g,""))>=100)
+   out="<100"+(dec>0?"."+Array(dec+1).join("0"):"");
+ if(parseFloat(out.replace(/,/g,""))===0&&out.charAt(0)==="-")out=out.slice(1);
+ return out;
+}
+function unitText(u){
+ if(lang!=="ar"||!u)return u||"";
+ var map={"bytes":"بايت","pages":"صفحة","rows":"صف","keys":"مفتاح",
+  "accesses":"وصول","page accesses":"وصول صفحة","ms":"مللي ثانية",
+  "queries/s":"استعلام/ث","ms/row":"مللي ثانية/صف","tuples/page":"صف/صفحة",
+  "levels":"مستوى","1=yes":"1=نعم","s":"ثانية","hits":"إصابة"};
+ return map[u]||u;
+}
+/* FIELDS: [id, ar, en, unit, type, options]
+   type: n=number (default), ta=textarea, tx=text, sel=select [[value,ar,en]] */
+var FIELDS={
+1:[["page_bytes","حجم الصفحة","Page size","bytes"],["page_header_bytes","ترويسة الصفحة","Page header","bytes"],
+["slot_bytes","خانة دليل المواضع لكل صف","Slot directory entry / tuple","bytes"],
+["tuple_header_bytes","ترويسة الصف","Tuple header","bytes"],
+["int_cols","أعمدة INT (4B)","INT columns (4B)",""],["bigint_cols","أعمدة BIGINT (8B)","BIGINT columns (8B)",""],
+["varchar_avg_bytes","متوسط حمولة VARCHAR (0 = لا عمود VARCHAR)","VARCHAR average payload (0 = no VARCHAR column)","bytes"],
+["bool_cols","أعمدة BOOL (1B)","BOOL columns (1B)",""],
+["ts_cols","أعمدة TIMESTAMP (8B)","TIMESTAMP columns (8B)",""],
+["align_bytes","محاذاة الصف","Tuple alignment","bytes","sel",
+ [[1,"1 بايت","1 byte"],[2,"2 بايت","2 bytes"],[4,"4 بايت","4 bytes"],[8,"8 بايت","8 bytes"],[16,"16 بايت","16 bytes"]]],
+["fill_factor_pct","عامل الامتلاء fill factor","Fill factor","%"],
+["table_rows","عدد صفوف الجدول","Table rows","rows"]],
+2:[["idx_page_bytes","حجم صفحة الفهرس","Index page size","bytes"],
+["idx_header_bytes","ترويسة صفحة الفهرس","Index page header","bytes"],
+["key_bytes","حجم المفتاح","Key size","bytes"],["ptr_bytes","مؤشر ابن","Child pointer","bytes"],
+["rid_bytes","معرّف الصف RID في الورقة","Leaf RID","bytes"],
+["idx_fill_pct","متوسط امتلاء العقدة","Average node fill","%"],
+["idx_keys","عدد المفاتيح المفهرسة","Indexed keys","keys"],
+["range_keys","مفاتيح في مسح نطاق","Keys in range scan","keys"],
+["root_cached","الجذر في الذاكرة المؤقتة؟","Root cached?","","sel",
+ [[1,"نعم — الجذر مخزّن","Yes — root cached"],[0,"لا — يُقرأ من القرص","No — read from disk"]]],
+["btree_order","رتبة الشجرة التعليمية (أقصى مفاتيح/عقدة)","Educational tree order (max keys/node)",""],
+["btree_keys_text","مفاتيح الإدراج التعليمي (مفصولة بفواصل)","Educational insertion keys (comma-separated)","","ta"]],
+3:[["frames","إطارات المخزن المؤقت","Buffer frames",""],
+["refs_text","سلسلة مراجع الصفحات (اصطناعية افتراضياً)","Page reference string (synthetic by default)","","ta"]],
+4:[["q_table_pages","صفحات الجدول","Table pages","pages"],
+["q_table_rows","صفوف الجدول","Table rows","rows"],
+["ndv","قيم مميزة NDV للعمود","Column NDV (distinct values)",""],
+["pred_type","نوع المحمول المختار","Chosen predicate","","sel",
+ [[0,"مساواة (1/NDV)","Equality (1/NDV)"],[1,"نطاق (نسبة مدخلة)","Range (entered fraction)"],
+  [2,"هيستوغرام ≤ قيمة","Histogram ≤ value"]]],
+["range_fraction_pct","نسبة النطاق من الجدول","Range fraction of table","%"],
+["hist_text","هيستوغرام مبسّط موسوم: lo-hi:pct (المجموع 100)","Labelled simplified histogram: lo-hi:pct (sums to 100)","","ta"],
+["hist_value","قيمة الهيستوغرام (≤)","Histogram value (≤)",""],
+["seq_cost","كلفة صفحة متسلسلة","Sequential page cost",""],
+["random_cost","كلفة صفحة عشوائية","Random page cost",""],
+["idx_height","ارتفاع الفهرس","Index height","levels"],
+["leaf_entries","مدخلات ورقة الفهرس","Index leaf entries",""]],
+5:[["r_pages","صفحات العلاقة R","Relation R pages","pages"],
+["r_rows","صفوف R","R rows","rows"],
+["s_pages","صفحات العلاقة S","Relation S pages","pages"],
+["s_rows","صفوف S","S rows","rows"],
+["buffer_pages","صفحات الذاكرة المؤقتة B","Buffer pages B","pages"],
+["join_sel","انتقائية الربط (كسر من الجداء الديكارتي)","Join selectivity (fraction of cross product)",""],
+["sorted_r","R مرتبة على مفتاح الربط؟","R sorted on join key?","","sel",
+ [[0,"لا","No"],[1,"نعم — بلا كلفة فرز","Yes — no sort cost"]]],
+["sorted_s","S مرتبة على مفتاح الربط؟","S sorted on join key?","","sel",
+ [[0,"لا","No"],[1,"نعم — بلا كلفة فرز","Yes — no sort cost"]]]],
+6:[["schedule_text","الجدول: R1(A) W2(B) C1 … (اصطناعي افتراضياً)","Schedule: R1(A) W2(B) C1 … (synthetic by default)","","ta"]],
+7:[["locks_text","طلبات الأقفال: T1 A X held / waiting (اصطناعية افتراضياً)","Lock requests: T1 A X held / waiting (synthetic by default)","","ta"],
+["txn_costs_text","كلفة إلغاء كل معاملة: T1=10 (سطر لكل معاملة)","Abort cost per transaction: T1=10 (one per line)","","ta"]],
+8:[["wal_text","سجل WAL: LSN Txn Page Before After / COMMIT / CHECKPOINT (اصطناعي افتراضياً)","WAL log: LSN Txn Page Before After / COMMIT / CHECKPOINT (synthetic by default)","","ta"],
+["flushed_lsn","صُفّيت الصفحات حتى LSN (نموذج مبسّط موسوم)","Pages flushed through LSN (labelled simplified)","","n"]],
+9:[["attrs_text","سمات العلاقة R (فواصل، حتى 10؛ حروف لاتينية/أرقام/_، تبدأ بحرف، ≤16)","Relation R attributes (comma-separated, max 10; Latin letters/digits/underscore, start with a letter, ≤16 chars)","","tx"],
+["fds_text","الاعتماديات الوظيفية: A->B سطر لكل واحدة","Functional dependencies: A->B, one per line","","ta"],
+["closure_of","إغلاق مجموعة السمات","Attribute closure of","","tx"]],
+10:[]
+};
+var MODULES=[
+{n:1,ar:"التخزين والصفحات",en:"Storage & pages",
+ dar:"حجم الصف من أعمدة مكتوبة الأنواع (INT ‏4B، BIGINT ‏8B، VARCHAR متوسط + بادئة طول 2B مبسّطة موسومة، BOOL ‏1B، TIMESTAMP ‏8B) مع ترويسة صف ومحاذاة وخانة دليل مواضع، وصفوف/صفحة بعامل امتلاء، وصفحات وحجم جدول لعدد صفوف تدخله.",
+ den:"Tuple size from typed columns (INT 4B, BIGINT 8B, VARCHAR average + 2B length prefix, labelled simplified, BOOL 1B, TIMESTAMP 8B) with tuple header, alignment and slot-directory entry; tuples/page with fill factor; pages and table size for your row count.",
+ eq:"tuple=align(header+payload) · tuples/page=⌊(page−header)·ff/(tuple+slot)⌋ · pages=⌈rows/tuples-per-page⌉",
+ eqar:"صف = محاذاة(ترويسة + حمولة) · صفوف/صفحة = ⌊(صفحة − ترويسة) × عامل امتلاء ÷ (صف + خانة دليل)⌋ · صفحات = ⌈صفوف ÷ صفوف-بالصفحة⌉",
+ lar:"متوسط VARCHAR صفر يعني لا عمود VARCHAR أصلاً (لا بادئة طول). تخطيط صفحة مبسّط موسوم بأسلوب صفحات slotted: لا مؤشرات عناصر حرة ولا ضغط ولا TOAST/overflow ولا فراغات NULL bitmap مفصلة. الجدول heap غير مرتب؛ الفهرس العنقودي (clustered) يرتب الصفحات نفسها بمفتاح فلا تحتاج قراءة heap إضافية لكن إعادة الترتيب عند الإدراج أغلى — مقارنة وصفية موسومة، والحساب هنا للheap.",
+ len:"VARCHAR average 0 means no VARCHAR column at all (no length prefix). Labelled simplified slotted-page layout: no free-space pointers, compression, TOAST/overflow or detailed null bitmap. The table is an unordered heap; a clustered index orders the pages themselves by key (no extra heap fetch, costlier insert reordering) — a labelled qualitative note; the arithmetic here is for the heap."},
+{n:2,ar:"فهرس B+ tree",en:"B+ tree index",
+ dar:"مروحة (fanout) من حجم الصفحة والمفتاح والمؤشر، ارتفاع لعدد مفاتيح، وصولات بحث نقطي (مع خيار جذر مخزّن)، صفحات ورقة لمسح نطاق، حجم الفهرس، وإدراج تعليمي خطوة بخطوة بانقسامات حقيقية على مفاتيح تحررها.",
+ den:"Fanout from page size, key and pointer; height for N keys; point-lookup page accesses (root-cached option); leaf pages for a range scan; index size; educational step-through insertion with real splits on keys you edit.",
+ eq:"fanout=⌊(page−header−ptr)/(key+ptr)⌋+1 · leaf=⌊(page−header)/(key+RID)⌋ · height from level counts at avg fill",
+ eqar:"مروحة = ⌊(صفحة − ترويسة − مؤشر) ÷ (مفتاح + مؤشر)⌋ + 1 · ورقة = ⌊(صفحة − ترويسة) ÷ (مفتاح + RID)⌋ · الارتفاع من عدّ المستويات عند متوسط الامتلاء",
+ lar:"متوسط امتلاء عقدة واحد يدخله المستخدم (مبسّط موسوم)؛ لا ضغط مفاتيح/بادئات ولا صفحات overflow ولا تزامن. مسح نطاق بمفاتيح أكثر من مفاتيح الفهرس خطأ صريح لا قصّ صامت؛ نطاق فارغ (0 مفاتيح) ينزل إلى الورقة التي يبدأ عندها النطاق ويفحصها: المجموع = الارتفاع ناقص 1 إن خُزّن الجذر، وصفحات ورقة ممسوحة = 0. الإدراج التعليمي برتبة صغيرة: انقسام ورقة ينسخ الفاصل لأعلى وانقسام داخلي يرفع الوسيط — ترتيب تعليمي موسوم، والمفاتيح المكررة مسموحة كفهرس غير فريد.",
+ len:"One user-entered average node fill (labelled simplified); no key/prefix compression, overflow pages or concurrency. A range scan with more keys than the index holds is an explicit error, never a silent cap; an empty range (0 keys) descends to and inspects the leaf where the range would start: total = height minus 1 if the root is cached, leaf pages scanned = 0. Educational insertion at small order: leaf split copies the separator up, internal split promotes the median — labelled educational order; duplicate keys allowed as a non-unique index."},
+{n:3,ar:"المخزن المؤقت للصفحات",en:"Buffer pool",
+ dar:"محاكاة حقيقية LRU وFIFO وCLOCK (فرصة ثانية) على سلسلة مراجع صفحات تحررها — الافتراضية اصطناعية موسومة — مع إصابات/إخفاقات ونسبة إصابة وجدول خطوات LRU وحالة الإطارات النهائية لكل سياسة.",
+ den:"Real LRU, FIFO and CLOCK (second-chance) simulation on a page reference string you edit — the default is labelled synthetic — with hits/misses, hit ratio, an LRU step table and final frame state per policy.",
+ eq:"hit ratio=hits/refs · LRU evicts least-recently-used · CLOCK sweeps reference bits (second chance)",
+ eqar:"نسبة إصابة = إصابات ÷ مراجع · LRU يطرد الأقل استخداماً حديثاً · CLOCK يمسح بتات المرجع (فرصة ثانية)",
+ lar:"لا تثبيت (pinning) ولا كتابة خلفية ولا قراءة مسبقة؛ CLOCK هنا فرصة ثانية كلاسيكية ببت مرجع واحد. السلسلة الافتراضية اصطناعية موسومة ولا تمثل عبء عمل حقيقياً.",
+ len:"No pinning, write-back cost or prefetching; CLOCK here is classic second-chance with one reference bit. The default reference string is labelled synthetic and does not represent a real workload."},
+{n:4,ar:"كلفة الاستعلام والانتقائية",en:"Query cost & selectivity",
+ dar:"صفوف مقدّرة من انتقائية مساواة 1/NDV أو نطاق أو هيستوغرام مبسّط موسوم تحرر حزمته، وكلفة مسح متسلسل مقابل مسح فهرس ومسح فهرس فقط بوحدات وصول صفحة مرجّحة بأوزان تدخلها، وانتقائية تعادل تُحل عددياً بالتنصيف.",
+ den:"Estimated rows from equality selectivity 1/NDV, a range fraction, or a labelled simplified histogram whose buckets you edit; sequential vs index vs index-only scan cost in weighted page accesses with your cost weights; break-even selectivity solved numerically by bisection.",
+ eq:"est=rows·sel · pages touched=P(1−(1−1/P)^est) · seq=P·c_seq · index=(h+touched)·c_rand",
+ eqar:"مقدّرة = صفوف × انتقائية · صفحات ملموسة = P(1−(1−1/P)^مقدّرة) · متسلسل = P×c_seq · فهرس = (ارتفاع + ملموسة)×c_rand",
+ lar:"صفحات heap الملموسة بصيغة Cardenas مبسّطة موسومة بافتراض توزيع عشوائي منتظم وبلا ارتباط (correlation) بين ترتيب الفهرس والheap؛ الهيستوغرام منتظم داخل الحزمة (مبسّط موسوم) ويجب أن يجمع 100% بلا تطبيع صامت. الأوزان مدخلاتك (افتراضياً 1 و4 بأسلوب PostgreSQL، موسوم) وليست قياساً لجهازك.",
+ len:"Heap pages touched use a labelled simplified Cardenas-style formula assuming uniform random placement and no index/heap correlation; the histogram is uniform within a bucket (labelled simplified) and must sum to 100% with no silent normalisation. Cost weights are your inputs (defaults 1 and 4 in PostgreSQL style, labelled), not a measurement of your hardware."},
+{n:5,ar:"خوارزميات الربط",en:"Join algorithms",
+ dar:"كلفة وصول صفحات للربط الحلقي الكتلي (بكلا الاتجاهين) وربط التجزئة Grace وربط الفرز والدمج من أحجام العلاقات وصفحات الذاكرة، مع الأرخص مميزاً وصفوف إخراج من انتقائية ربط تدخلها.",
+ den:"Page-access costs for block nested loop (both directions), Grace hash join and sort-merge join from relation sizes and buffer pages, cheapest highlighted, output rows from your join selectivity.",
+ eq:"BNL=R+⌈R/(B−2)⌉·S · hash=3(R+S) partitioned · SMJ=sort(R)+sort(S)+R+S · out=|R|·|S|·sel",
+ eqar:"BNL = R + ⌈R÷(B−2)⌉×S · تجزئة Grace ‏3(R+S) عند التقسيم · فرز ودمج = فرز(R)+فرز(S)+R+S · إخراج = |R|×|S|×انتقائية",
+ lar:"صيغ كتابية كلاسيكية مبسّطة موسومة: لا كلفة CPU ولا انحراف تجزئة (skew) ولا فيض أقسام؛ فرز خارجي بصيغة Ramakrishnan ‏2N(1+⌈log_{B−1}⌈N/B⌉⌉). ادعاء «مرتبة» مدخل منك يلغي كلفة فرز ذلك الطرف. صفحات الإخراج المقدّرة تفترض كثافة صفوف R نفسها (صفوف R لكل صفحة) لصفوف الإخراج — افتراض موسوم.",
+ len:"Labelled simplified classic textbook formulas: no CPU cost, hash skew or partition spill; external sort by Ramakrishnan 2N(1+⌈log_{B−1}⌈N/B⌉⌉). A 'sorted' claim is your input and removes that side's sort cost. Estimated output pages assume R's row density (R rows per page) for output rows — a labelled assumption."},
+{n:6,ar:"المعاملات وقابلية التسلسل",en:"Transactions & serializability",
+ dar:"حرّر جدولاً مثل R1(A) W2(B) C1 وسيُبنى مخطط الأسبقية فعلياً من التعارضات، مع كشف دورة بـDFS وحكم قابلية تسلسل تعارضي وترتيب طوبولوجي عند اللادورية، وفحصا قابلية استرداد وصرامة مبسّطان موسومان. الافتراضي اصطناعي موسوم.",
+ den:"Edit a schedule like R1(A) W2(B) C1 and the precedence graph is built for real from conflicts, with DFS cycle detection, a conflict-serializability verdict and topological order when acyclic, plus labelled simplified recoverability and strictness checks. Default is labelled synthetic.",
+ eq:"edge Ti→Tj iff conflicting ops on same item, Ti first, ≥1 write · serializable ⇔ acyclic",
+ eqar:"حافة Ti→Tj عند تعارض على نفس العنصر وTi أولاً وكتابة واحدة على الأقل · قابل للتسلسل ⇔ لا دورة (معاملات ملتزمة فقط)",
+ lar:"قابلية تسلسل تعارضية فقط (لا view-serializability)؛ المعاملات المجهضة مستبعدة من مخطط الأسبقية وحكم القابلية والترتيب التسلسلي (إسقاط على الملتزمة، لأن آثارها تُتراجع)؛ فحصا الاسترداد والصرامة مبسّطان موسومان على الجدول كله بلا قفل فعلي ولا طوابع زمنية. العمليات بعد C/A لنفس المعاملة خطأ صريح.",
+ len:"Conflict-serializability only (not view-serializability); aborted transactions are excluded from the precedence graph, serializable verdict and serial order (committed projection, since their effects are undone); recoverability and strictness are labelled simplified checks on the whole schedule, with no real locking or timestamps. Operations after C/A for the same transaction are an explicit error."},
+{n:7,ar:"الأقفال والجمود",en:"Locking & deadlock",
+ dar:"مخطط انتظار من طلبات أقفال تحررها (معاملة، مورد، S/X، held/waiting — الافتراضية اصطناعية موسومة)، مصفوفة توافق S/X، كشف دورة جمود، واختيار ضحية بكلفة تدخلها أو أقل أقفال أو الأحدث — إرشادي موسوم.",
+ den:"Wait-for graph from lock requests you edit (transaction, resource, S/X, held/waiting — defaults labelled synthetic), S/X compatibility matrix, deadlock cycle detection, and victim choice by your entered cost, fewest locks or youngest — labelled heuristic.",
+ eq:"S/S compatible · S/X, X/X conflict · deadlock ⇔ cycle in wait-for graph",
+ eqar:"S/S متوافق · S/X وX/X متعارض · جمود ⇔ دورة في مخطط الانتظار",
+ lar:"لقطة ثابتة موسومة: لا طابور عدالة ولا منع جمود (wound-wait/wait-die)؛ معاملة تحتجز S وتنتظر X على نفس المورد تظهر كترقية قفل (upgrade) في هذه اللقطة وتُعامل كطلب منتظر عادي؛ «الأحدث» = أكبر رقم معاملة بافتراض ترتيب بدء موسوم، واختيار الضحية إرشادي لا قرار نظام حقيقي. طلب waiting متوافق مع كل الحائزين يُعلَّم لأنه كان سيُمنح.",
+ len:"Labelled static snapshot: no fair queueing or deadlock prevention (wound-wait/wait-die); a transaction holding S and waiting for X on the same resource appears as a lock upgrade in this snapshot and is treated as an ordinary waiting request; 'youngest' = highest transaction id under a labelled start-order assumption, and victim choice is a heuristic, not a real system's decision. A waiting request compatible with all holders is flagged because it would have been granted."},
+{n:8,ar:"WAL والاسترداد",en:"WAL & recovery",
+ dar:"سجل تحرره (LSN، معاملة، صفحة، قبل/بعد، COMMIT/ABORT/CHECKPOINT — الافتراضي اصطناعي موسوم) وتحليل ARIES-lite تعليمي مبسّط موسوم: معاملات نشطة وصفحات متسخة بـrecLSN، إعادة redo بتكرار التاريخ، وتراجع undo للخاسرين بترتيب عكسي، وأثر نقطة الحفظ على سجلات التحليل.",
+ den:"A log you edit (LSN, transaction, page, before/after, COMMIT/ABORT/CHECKPOINT — default labelled synthetic) with labelled simplified educational ARIES-lite: active transactions and dirty pages with recLSN, redo repeating history, undo of losers in reverse order, and checkpoint effect on analysis records scanned.",
+ eq:"redo updates with LSN>flushed-through · undo losers in reverse LSN order · CLR per undo (simplified)",
+ eqar:"redo لتحديثات LSN أكبر من flushed-through · undo للخاسرين بترتيب LSN عكسي · CLR لكل تراجع (مبسّط)",
+ lar:"ARIES-lite تعليمي مبسّط موسوم — ليس ARIES كاملاً: لا جدول صفحات متسخة محفوظ في نقطة الحفظ ولا فحص pageLSN لكل صفحة (نموذج تصفية مبسّط موسوم بـflushed-through LSN) ولا سلاسل CLR كاملة؛ المجهضة تُفترض متراجعة أصلاً قبل الانهيار (موسوم) وتُستعاد صورها القبلية في قيم الصفحات النهائية بترتيب LSN عكسي دون عدّها undo/CLR للخاسرين؛ التحديثات عند flushed-through أو قبله خط أساس على القرص في القيم النهائية وليست إجراءات redo، بينما قائمة الصفحات المتسخة/recLSN من تحليل السجل كله. نقطة الحفظ لا تحفظ جدول صفحات متسخة هنا، فالتحليل يستخدم السجل كله و«الممسوحة» هي عدد السجلات من نقطة الحفظ فصاعداً (افتراضي، للتوضيح).",
+ len:"Labelled simplified educational ARIES-lite — not full ARIES: no dirty-page table stored in the checkpoint, no per-page pageLSN check (labelled simplified flushed-through LSN model), no full CLR chaining; aborted transactions are assumed already undone before the crash (labelled) and their before-images are restored in final page values in reverse LSN order without counting as loser undo/CLR; updates at or below flushed-through are the on-disk baseline in final values, not redo actions, while the dirty-page list/recLSN come from whole-log analysis. The checkpoint stores no dirty-page table here, so analysis uses the whole log and 'scanned' counts records from the checkpoint onward (hypothetical, for illustration)."},
+{n:9,ar:"التطبيع",en:"Normalization",
+ dar:"سمات واعتماديات وظيفية تحررها: إغلاق سمات، مفاتيح مرشحة ببحث مجموعات جزئية (حتى 10 سمات بحد صريح صادق)، سمات أولية، وكشف انتهاكات 2NF/3NF/BCNF مع الاعتماديات المخالفة ومسح مجموعات جزئية دقيق للاعتماديات الضمنية.",
+ den:"Attributes and functional dependencies you edit: attribute closure, candidate keys by subset search (max 10 attributes, honest explicit limit), prime attributes, and 2NF/3NF/BCNF violation detection with the offending FDs plus an exact subset scan for implied FDs.",
+ eq:"X⁺ closure under F · key=minimal superkey · BCNF: every nontrivial X→A has X superkey",
+ eqar:"X⁺ إغلاق تحت F · مفتاح = مفتاح فائق أدنى · BCNF: كل X→A غير تافه يكون X مفتاحاً فائقاً",
+ lar:"1NF مفترضة (سمات ذرية، موسوم) ولا اعتماديات متعددة القيم/ربط (4NF/5NF خارج النطاق)؛ حد 10 سمات لأن بحث المجموعات الجزئية 2ⁿ — فوقه خطأ صريح لا تقريب صامت. صيغة A,B أو AB للأحرف المفردة موثقة؛ اسم سمة دقيق يفوز دائماً على قراءة الدمج (AB مع سمات A وB وAB تعني السمة AB) — اكتب A,B للزوج. أسماء السمات: حروف لاتينية وأرقام و_، تبدأ بحرف، حتى 16 حرفاً.",
+ len:"1NF assumed (atomic attributes, labelled); no multivalued/join dependencies (4NF/5NF out of scope); 10-attribute cap because subset search is 2ⁿ — above it an explicit error, never a silent approximation. 'A,B' or single-letter 'AB' form documented; an exact attribute name always wins over the concatenated reading (AB with attributes A, B and AB means attribute AB) — write A,B for the pair. Attribute names: Latin letters, digits and underscore, starting with a letter, max 16 characters."},
+{n:10,ar:"تحليل CSV صارم لسجل الاستعلامات",en:"Strict CSV query-log analysis",
+ dar:"الترويسة الدقيقة timestamp,query_ms,rows_returned,buffer_hits,buffer_reads — التحليل تلقائي فور اللصق أو الكتابة أو الرفع. تحقق صارم، صفوف مرفوضة مع السبب، إحصاءات ونسب nearest-rank ونسبة إصابة مخزن وانحدار query_ms~rows_returned. العيّنة الافتراضية اصطناعية موسومة SYNTHETIC وقابلة للاستعادة.",
+ den:"Exact header timestamp,query_ms,rows_returned,buffer_hits,buffer_reads — analysis is automatic as you paste, type or upload. Strict validation, rejected rows with reasons, statistics, nearest-rank percentiles, buffer hit ratio and query_ms~rows_returned regression. Default sample is labelled SYNTHETIC and restorable.",
+ eq:"p95=nearest-rank ⌈0.95n⌉ · hit ratio=hits/(hits+reads) · throughput=n/span · query_ms≈a+b·rows (OLS, R²)",
+ eqar:"p95 = nearest-rank ⌈0.95n⌉ · نسبة إصابة = hits÷(hits+reads) · إنتاجية = استعلامات (صفوف CSV) ÷ مدى · query_ms ≈ a + b×rows (OLS، R²)",
+ lar:"لا تطبيع صامت: مسافات أو صيغ بديلة تُرفض. اختلاف الترويسة يرفض التحليل كله. حد 10,000 صف و2,000,000 حرف؛ query_ms ≤1e9 وعدادات صحيحة ≤2^53−1 و-0 مرفوض. الطابع بلا منطقة زمنية يُعامل UTC؛ كسور الثانية حتى 6 أرقام تُقطع إلى مللي ثانية.",
+ len:"No silent normalisation: spaces or alternate formats are rejected. Header mismatch refuses the whole analysis. Caps: 10,000 rows / 2,000,000 chars; query_ms ≤1e9, integer counters ≤2^53−1, -0 rejected. Naive timestamps (no offset) are treated as UTC; fractional seconds up to 6 digits are truncated to milliseconds."}
+];
+var KPI_META=[
+["صفوف لكل صفحة","Tuples per page","tuples/page",0,100],
+["حجم الجدول","Table size","MB",2,200],
+["ارتفاع B+ tree","B+ tree height","levels",0,6],
+["وصولات بحث نقطي","Point-lookup accesses","accesses",0,6],
+["نسبة إصابة LRU","LRU hit ratio","%",2,100],
+["صفوف مقدّرة للمحمول","Estimated rows (predicate)","rows",0,1000],
+["أرخص كلفة ربط","Cheapest join cost","page accesses",0,10000],
+["قابل للتسلسل تعارضياً","Conflict-serializable","1=yes",0,1],
+["جمود موجود","Deadlock present","1=yes",0,1],
+["إجراءات redo في WAL","WAL redo actions","",0,20],
+["مفاتيح مرشحة","Candidate keys","",0,5],
+["BCNF","BCNF","1=yes",0,1],
+["زمن استعلام CSV عند p95","CSV query p95","ms",1,100],
+["نسبة إصابة مخزن CSV","CSV buffer hit ratio","%",2,100]
+];
+var ICONS={
+1:'<ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-13"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+2:'<rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="16" width="5" height="4" rx="1"/><rect x="9.5" y="16" width="5" height="4" rx="1"/><rect x="16" y="16" width="5" height="4" rx="1"/><path d="M12 7v3M5.5 16v-3h13v3M12 13v3"/>',
+3:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.3h18M3 14.6h18M9 4v16M15 4v16"/>',
+4:'<path d="M4 5h16l-6.2 7.2V19l-3.6-2v-4.8L4 5z"/>',
+5:'<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
+6:'<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="9" r="2.6"/><circle cx="9" cy="18" r="2.6"/><path d="M8.3 7.2l7.2 1.2M7.6 8.4l.9 7M15.8 11.2l-4.6 4.9"/>',
+7:'<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><circle cx="12" cy="15.2" r="1.6"/>',
+8:'<path d="M7 3.5h8L19 7v13.5H7z"/><path d="M15 3.5V7h4M10 12h6M10 15.5h6"/>',
+9:'<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M9.2 9.5V20M14.8 9.5V20"/>',
+10:'<path d="M4 20V10M9.3 20V4.5M14.6 20v-8M20 20V7.5"/>'
+};
+</script>
+<script>
+"use strict";
+function fieldLabel(m,id){
+ var f=(FIELDS[m]||[]).filter(function(x){return x[0]===id;})[0];
+ return f?(lang==="ar"?f[1]:f[2]):id;
+}
+function errorText(code){
+ var p=code.split(":"),m=+p[0],id=p.slice(1).join(":");
+ var detail=(state.computed&&state.computed.errorDetails&&
+   state.computed.errorDetails[code])||"";
+ var suffix=detail?" ["+detail+"]":"";
+ var special={
+  "1:no_columns":T("القسم 1: لا أعمدة — أضف عموداً واحداً على الأقل (INT/BIGINT/VARCHAR/BOOL/TIMESTAMP).",
+    "Module 1: no columns — add at least one column (INT/BIGINT/VARCHAR/BOOL/TIMESTAMP)."),
+  "1:tuple_too_large":T("القسم 1: الصف أكبر من الصفحة القابلة للاستخدام بعامل الامتلاء — كبّر الصفحة أو صغّر الصف/عامل الامتلاء.",
+    "Module 1: tuple larger than usable page at this fill factor — enlarge the page or shrink tuple/fill factor."),
+  "2:fanout":T("القسم 2: المروحة الفعالة أقل من 2 أو سعة الورقة الفعالة صفر — كبّر الصفحة أو صغّر المفتاح/المؤشر أو ارفع الامتلاء.",
+    "Module 2: effective fanout below 2 or effective leaf capacity zero — enlarge page, shrink key/pointer, or raise fill."),
+  "2:range_keys":T("القسم 2: مفاتيح مسح النطاق أكثر من مفاتيح الفهرس — مسح لا يرجع مفاتيح أكثر مما في الفهرس؛ خفّض مفاتيح النطاق أو ارفع مفاتيح الفهرس (لا قصّ صامت).",
+    "Module 2: range-scan keys exceed indexed keys — a scan cannot return more keys than the index holds; lower range keys or raise indexed keys (no silent cap)."),
+  "2:btree_keys_text":T("القسم 2: مفاتيح الإدراج غير صالحة — أعداد صحيحة مفصولة بفواصل/مسافات، 1–200 مفتاح، كلٌّ بين −1e9 و1e9.",
+    "Module 2: invalid insertion keys — integers separated by commas/spaces, 1–200 keys, each −1e9..1e9."),
+  "3:refs_text":T("القسم 3: سلسلة المراجع غير صالحة — أعداد صحيحة ≥0 مفصولة بمسافات/فواصل، 1–500 مرجع.",
+    "Module 3: invalid reference string — integers ≥0 separated by spaces/commas, 1–500 references."),
+  "4:hist_text":T("القسم 4: هيستوغرام غير صالح — صيغة lo-hi:pct بحزم مرتبة غير متداخلة ومجموع 100% بالضبط (بلا تطبيع صامت).",
+    "Module 4: invalid histogram — lo-hi:pct buckets, ordered, non-overlapping, summing to exactly 100% (no silent normalisation)."),
+  "6:schedule_text":T("القسم 6: جدول غير صالح — رموز R1(A) W2(B) C1 A2 فقط بأرقام معاملات تبدأ من 1 بلا أصفار بادئة، حتى 200 عملية و50 معاملة، ولا عملية بعد C/A لنفس المعاملة.",
+    "Module 6: invalid schedule — only R1(A) W2(B) C1 A2 tokens with transaction ids from 1 and no leading zeros, max 200 ops and 50 transactions, nothing after C/A for the same transaction."),
+  "7:locks_text":T("القسم 7: طلبات أقفال غير صالحة — كل سطر: T<رقم> <مورد> <S|X> <held|waiting>، حتى 200 سطر، بلا تكرار.",
+    "Module 7: invalid lock requests — each line: T<n> <resource> <S|X> <held|waiting>, max 200 lines, no duplicates."),
+  "7:txn_costs_text":T("القسم 7: كلف معاملات غير صالحة — كل سطر T<رقم>=<كلفة ≥0 حتى 1e15>، حتى 50 سطراً، بلا تكرار لمعاملة واحدة (اتركه فارغاً لعدم وجود كلف).",
+    "Module 7: invalid transaction costs — each line T<n>=<cost ≥0, max 1e15>, max 50 lines, no duplicate transaction (leave empty for no costs)."),
+  "8:wal_text":T("القسم 8: سجل WAL غير صالح — LSN متزايد بصرامة؛ سطر تحديث: LSN T<رقم> <صفحة> <قبل> <بعد> بقيم منتهية حتى 1e15 وأرقام معاملات من 1 بلا أصفار بادئة، أو LSN T<رقم> COMMIT/ABORT، أو LSN CHECKPOINT؛ حتى 500 سجل.",
+    "Module 8: invalid WAL log — strictly increasing LSN; update line: LSN T<n> <page> <before> <after> with finite values up to 1e15 and transaction ids from 1 with no leading zeros, or LSN T<n> COMMIT/ABORT, or LSN CHECKPOINT; max 500 records."),
+  "9:attrs_text":T("القسم 9: سمات غير صالحة — أسماء مفصولة بفواصل وفريدة، حروف لاتينية وأرقام و_ تبدأ بحرف وحتى 16 حرفاً، حتى 10 سمات كحد أقصى صادق (بحث المجموعات الجزئية 2ⁿ).",
+    "Module 9: invalid attributes — comma-separated unique names, Latin letters/digits/underscore starting with a letter, max 16 characters, honest max of 10 attributes (2ⁿ subset search)."),
+  "9:fds_text":T("القسم 9: اعتماديات غير صالحة — كل سطر LHS->RHS بسمات من R فقط (A,B أو AB للأحرف المفردة)، حتى 50 اعتماداً.",
+    "Module 9: invalid FDs — each line LHS->RHS using only attributes of R (A,B or single-letter AB), max 50 FDs."),
+  "9:closure_of":T("القسم 9: مجموعة الإغلاق غير صالحة — سمات من R فقط (A,B أو AB).",
+    "Module 9: invalid closure set — attributes of R only (A,B or AB).")
+ };
+ if(special[code])return special[code]+suffix;
+ if(m===10){
+   var map={
+    csv_header:T("القسم 10: الترويسة غير مطابقة — يجب أن تكون بالضبط timestamp,query_ms,rows_returned,buffer_hits,buffer_reads. رُفض التحليل كله.",
+      "Module 10: header mismatch — must be exactly timestamp,query_ms,rows_returned,buffer_hits,buffer_reads. Whole analysis refused."),
+    csv_empty:T("القسم 10: CSV فارغ.","Module 10: CSV is empty."),
+    csv_no_rows:T("القسم 10: لا صفوف بيانات بعد الترويسة.","Module 10: no data rows after the header."),
+    csv_no_valid:T("القسم 10: لا صفوف صالحة — كل الصفوف مرفوضة (انظر الأسباب).",
+      "Module 10: no valid rows — every row was rejected (see reasons)."),
+    csv_too_many:T("القسم 10: تجاوز حد 10,000 صف بيانات.","Module 10: exceeds the 10,000 data-row cap."),
+    csv_too_large:T("القسم 10: تجاوز حد 2,000,000 حرف.","Module 10: exceeds the 2,000,000-character cap.")};
+   return map[id]||code;
+ }
+ var mod=MODULES[m-1];
+ var RANGES={
+  page_bytes:["عدد صحيح 512–1,048,576","integer 512–1,048,576"],
+  page_header_bytes:["عدد صحيح 0–65,536 وأقل من الصفحة","integer 0–65,536, below page size"],
+  slot_bytes:["عدد صحيح 0–64","integer 0–64"],
+  tuple_header_bytes:["عدد صحيح 0–1,024","integer 0–1,024"],
+  int_cols:["عدد صحيح 0–500","integer 0–500"],bigint_cols:["عدد صحيح 0–500","integer 0–500"],
+  varchar_avg_bytes:["0–100,000","0–100,000"],
+  bool_cols:["عدد صحيح 0–500","integer 0–500"],ts_cols:["عدد صحيح 0–500","integer 0–500"],
+  align_bytes:["1 أو 2 أو 4 أو 8 أو 16","1, 2, 4, 8 or 16"],
+  fill_factor_pct:["10–100%","10–100%"],
+  table_rows:["عدد صحيح 1–1e12","integer 1–1e12"],
+  idx_page_bytes:["عدد صحيح 512–1,048,576","integer 512–1,048,576"],
+  idx_header_bytes:["عدد صحيح 0–65,536 وأقل من الصفحة","integer 0–65,536, below page size"],
+  key_bytes:["عدد صحيح 1–1,024","integer 1–1,024"],
+  ptr_bytes:["عدد صحيح 1–64","integer 1–64"],rid_bytes:["عدد صحيح 1–64","integer 1–64"],
+  idx_fill_pct:["10–100%","10–100%"],
+  idx_keys:["عدد صحيح 1–1e15","integer 1–1e15"],
+  range_keys:["عدد صحيح 0–1e15","integer 0–1e15"],
+  root_cached:["نعم/لا","yes/no"],btree_order:["عدد صحيح 2–50","integer 2–50"],
+  frames:["عدد صحيح 1–64","integer 1–64"],
+  q_table_pages:["عدد صحيح 1–1e12","integer 1–1e12"],
+  q_table_rows:["عدد صحيح 1–1e15","integer 1–1e15"],
+  ndv:["عدد صحيح 1–1e15","integer 1–1e15"],pred_type:["اختر نوعاً","choose a type"],
+  range_fraction_pct:["0–100%","0–100%"],hist_value:["−1e12–1e12","−1e12–1e12"],
+  seq_cost:["0.001–1,000","0.001–1,000"],random_cost:["0.001–1,000","0.001–1,000"],
+  idx_height:["عدد صحيح 1–20","integer 1–20"],
+  leaf_entries:["عدد صحيح 1–1,000,000","integer 1–1,000,000"],
+  r_pages:["عدد صحيح 1–1e9","integer 1–1e9"],s_pages:["عدد صحيح 1–1e9","integer 1–1e9"],
+  r_rows:["عدد صحيح 1–1e15","integer 1–1e15"],s_rows:["عدد صحيح 1–1e15","integer 1–1e15"],
+  buffer_pages:["عدد صحيح 3–1,000,000","integer 3–1,000,000"],
+  join_sel:["0–1","0–1"],sorted_r:["نعم/لا","yes/no"],sorted_s:["نعم/لا","yes/no"],
+  flushed_lsn:["عدد صحيح 0–1e9","integer 0–1e9"]};
+ var range=RANGES[id]?(lang==="ar"?RANGES[id][0]:RANGES[id][1]):null;
+ return T("القسم ","Module ")+m+" ("+(lang==="ar"?mod.ar:mod.en)+"): "+
+   fieldLabel(m,id)+T(" — قيمة غير صالحة أو خارج النطاق"," — invalid or out-of-range value")+
+   (range?T(" (المسموح: "," (allowed: ")+range+")":"")+"."+suffix;
+}
+function warningText(code){
+ var map={
+  ndv_gt_rows:T("⚠ NDV أكبر من صفوف الجدول — انتقائية المساواة تعطي أقل من صف واحد متوقع؛ تحقق من الإحصاءات.",
+    "⚠ NDV exceeds table rows — equality selectivity expects under one row; check statistics."),
+  index_dearer:T("⚠ مسح الفهرس أغلى من المسح المتسلسل عند هذه الانتقائية — المخطط سيختار المتسلسل.",
+    "⚠ Index scan is dearer than sequential scan at this selectivity — a planner would choose sequential."),
+  hash_recursive:T("⚠ ربط التجزئة يحتاج تقسيماً تكرارياً (أقسام أكثر من B−1) — الكلفة تشمل مستويات إضافية مبسّطة موسومة.",
+    "⚠ Hash join needs recursive partitioning (partitions exceed B−1) — cost includes labelled simplified extra levels."),
+  not_serializable:T("⚠ الجدول غير قابل للتسلسل تعارضياً — دورة في مخطط الأسبقية (انظر القسم 6).",
+    "⚠ Schedule is not conflict-serializable — cycle in the precedence graph (see Module 6)."),
+  not_recoverable:T("⚠ الجدول غير قابل للاسترداد (فحص مبسّط موسوم) — قارئ التزم قبل كاتبه.",
+    "⚠ Schedule is not recoverable (labelled simplified check) — a reader committed before its writer."),
+  not_strict:T("⚠ الجدول غير صارم (فحص مبسّط موسوم) — وصول لعنصر مكتوب قبل التزام كاتبه.",
+    "⚠ Schedule is not strict (labelled simplified check) — access to a written item before its writer ends."),
+  deadlock:T("⚠ جمود موجود — دورة في مخطط الانتظار؛ ضحية مقترحة إرشادياً في القسم 7.",
+    "⚠ Deadlock present — cycle in the wait-for graph; heuristic victim suggested in Module 7."),
+  waiting_compatible:T("⚠ طلب waiting متوافق مع كل الحائزين — كان سيُمنح فوراً؛ تحقق من اللقطة.",
+    "⚠ A waiting request is compatible with all holders — it would be granted at once; check the snapshot."),
+  held_conflict:T("⚠ أقفال held متعارضة بين معاملات — لقطة غير متسقة مع قفل صارم.",
+    "⚠ Conflicting held locks between transactions — snapshot inconsistent with strict locking."),
+  bcnf_violation:T("⚠ العلاقة ليست BCNF — اعتماديات مخالفة مذكورة في القسم 9.",
+    "⚠ Relation is not in BCNF — offending FDs listed in Module 9.")};
+ return map[code]||code;
+}
+function yesNo(b){
+ if(b===null||b===undefined)return null;
+ return b?T("نعم ✓","YES ✓"):T("لا ✗","NO ✗");
+}
+function resultsFor(n,c,v){
+ var m=c["m"+n];
+ var _invalid=c.errors.some(function(e){return e.indexOf(n+":")===0;});
+ function cnt(arr){return _invalid?null:(arr?arr.length:null);}
+ function R(ar,en,val,unit,dec,cls){return [ar,en,val,unit||"",dec===undefined?2:dec,cls||""];}
+ if(n===1)return[
+  R("حمولة الأعمدة","Column payload",m.payloadBytes,"bytes",2),
+  R("حجم الصف (بعد المحاذاة)","Tuple size (aligned)",m.tupleBytes,"bytes",0),
+  R("بايتات قابلة للاستخدام/صفحة","Usable bytes/page",m.usableBytes,"bytes",0),
+  R("قابل للاستخدام بعامل الامتلاء","Usable at fill factor",m.usableFillBytes,"bytes",0),
+  R("صفوف/صفحة","Tuples/page",m.tuplesPerPage,"",0),
+  R("صفوف/صفحة بلا عامل امتلاء","Tuples/page without fill factor",m.tuplesPerPageNoFill,"",0),
+  R("صفحات الجدول","Table pages",m.pages,"pages",0),
+  R("صفحات بلا عامل امتلاء","Pages without fill factor",m.pagesNoFill,"pages",0),
+  R("حجم الجدول","Table size",m.tableMB,"MB",2),
+  R("حجم الجدول","Table size",m.tableMiB,"MiB",2),
+  R("كفاءة تخزين (صفوف/حجم كلي)","Storage efficiency (tuples/total)",m.efficiencyPct,"%",2),
+  R("بايتات مخزنة لكل صف","Stored bytes per row",m.bytesPerRowStored,"bytes",2),
+  R("مساحة حرة محجوزة للإدراج","Free space reserved for inserts",m.freeSpacePct,"%",1)];
+ if(n===2)return[
+  R("أقصى مفاتيح عقدة داخلية","Max internal keys",m.maxInternalKeys,"keys",0),
+  R("مروحة قصوى (fanout)","Max fanout",m.fanout,"",0),
+  R("سعة ورقة قصوى","Max leaf capacity",m.leafCapacity,"keys",0),
+  R("مروحة فعالة عند الامتلاء","Effective fanout at fill",m.effFanout,"",0),
+  R("مدخلات ورقة فعالة","Effective leaf entries",m.effLeaf,"keys",0),
+  R("صفحات ورقة","Leaf pages",m.leafPages,"pages",0),
+  R("ارتفاع الشجرة","Tree height",m.height,"levels",0),
+  R("صفحات الفهرس الكلية","Total index pages",m.totalPages,"pages",0),
+  R("حجم الفهرس","Index size",m.indexMB,"MB",2),
+  R("وصولات بحث نقطي","Point-lookup accesses",m.lookupAccesses,"accesses",0),
+  R("بحث نقطي + قراءة heap","Point lookup + heap fetch",m.lookupPlusHeap,"accesses",0),
+  R("صفحات ورقة لمسح النطاق","Range-scan leaf pages",m.rangeLeafPages,"pages",0),
+  R("وصولات مسح نطاق كلية","Range-scan total accesses",m.rangeTotalAccesses,"accesses",0),
+  R("شجرة تعليمية: ارتفاع/أوراق/انقسامات","Educational tree: height/leaves/splits",
+    m.edu?m.edu.height+" / "+m.edu.leaves+" / "+m.edu.splits:null,"",0)];
+ if(n===3)return[
+  R("مراجع","References",m.refCount,"",0),
+  R("صفحات مميزة","Distinct pages",m.distinctPages,"pages",0),
+  R("LRU إصابات/إخفاقات","LRU hits/misses",
+    fin(m.lruHits)?m.lruHits+" / "+m.lruMisses:null,"",0),
+  R("LRU نسبة إصابة","LRU hit ratio",m.lruHitPct,"%",2),
+  R("FIFO إصابات/إخفاقات","FIFO hits/misses",
+    fin(m.fifoHits)?m.fifoHits+" / "+m.fifoMisses:null,"",0),
+  R("FIFO نسبة إصابة","FIFO hit ratio",m.fifoHitPct,"%",2),
+  R("CLOCK إصابات/إخفاقات","CLOCK hits/misses",
+    fin(m.clockHits)?m.clockHits+" / "+m.clockMisses:null,"",0),
+  R("CLOCK نسبة إصابة","CLOCK hit ratio",m.clockHitPct,"%",2),
+  R("إطارات LRU النهائية (الأقدم→الأحدث)","LRU final frames (oldest→newest)",
+    m.lruFinal&&m.lruFinal.length?m.lruFinal.join(" · "):null,"",0),
+  R("إطارات FIFO النهائية","FIFO final frames",
+    m.fifoFinal&&m.fifoFinal.length?m.fifoFinal.join(" · "):null,"",0),
+  R("خانات CLOCK النهائية","CLOCK final slots",
+    m.clockFinal&&m.clockFinal.length?m.clockFinal.map(function(x){
+      return x===null?"·":x;}).join(" · "):null,"",0)];
+ if(n===4){
+  var planName={seq:T("مسح متسلسل","sequential scan"),
+    index:T("مسح فهرس","index scan"),
+    index_only:T("مسح فهرس فقط","index-only scan")}[m.cheapestPlan]||null;
+  return[
+  R("انتقائية مساواة 1/NDV","Equality selectivity 1/NDV",m.eqSelectivity,"",6),
+  R("انتقائية نطاق","Range selectivity",m.rangeSelectivity,"",4),
+  R("انتقائية هيستوغرام ≤ قيمة (مبسّطة)","Histogram ≤ value selectivity (simplified)",m.histSelectivity,"",4),
+  R("انتقائية مختارة","Chosen selectivity",m.selectivity,"",6),
+  R("صفوف مقدّرة","Estimated rows",m.estRows,"rows",2),
+  R("صفحات heap ملموسة (مبسّطة موسومة)","Heap pages touched (labelled simplified)",m.heapPagesTouched,"pages",2),
+  R("كلفة مسح متسلسل","Sequential scan cost",m.seqScanCost,"",2),
+  R("كلفة مسح فهرس","Index scan cost",m.indexScanCost,"",2),
+  R("كلفة مسح فهرس فقط","Index-only scan cost",m.indexOnlyCost,"",2),
+  R("الخطة الأرخص","Cheapest plan",planName,"",0),
+  R("انتقائية تعادل فهرس/متسلسل","Index/seq break-even selectivity",
+    fin(m.breakEvenSelectivity)?m.breakEvenSelectivity*100:null,"%",4),
+  R("صفوف عند التعادل","Rows at break-even",m.breakEvenRows,"rows",1)];
+ }
+ if(n===5){
+  var joinNames={bnl:T("حلقي كتلي","Block nested loop"),
+    hash:T("تجزئة Grace","Grace hash join"),
+    smj:T("فرز ودمج","Sort-merge join")};
+  var ties=(m.cheapestJoinTies&&m.cheapestJoinTies.length)?
+    m.cheapestJoinTies:(m.cheapestJoin?[m.cheapestJoin]:[]);
+  var joinName=ties.length?ties.map(function(k){return joinNames[k];})
+    .join(" + ")+(ties.length>1?T(" (تعادل)"," (tie)"):""):null;
+  function cheapCls(k){return ties.indexOf(k)>=0?"cheapest":"";}
+  return[
+  R("BNL ‏(R خارجية)","BNL (R outer)",m.bnlROuter,"page accesses",0),
+  R("BNL ‏(S خارجية)","BNL (S outer)",m.bnlSOuter,"page accesses",0),
+  R("BNL الأفضل (خارجية "+(m.bnlOuter||"—")+(m.bnlOuterTie?" — تعادل الاتجاهين":"")+")",
+    "Best BNL (outer "+(m.bnlOuter||"—")+(m.bnlOuterTie?" — both directions tie":"")+")",
+    m.bnlCost,"page accesses",0,cheapCls("bnl")),
+  R("صفحة بناء التجزئة (الأصغر)","Hash build side (smaller)",m.hashBuildPages,"pages",0),
+  R("أقسام Grace / مستويات","Grace partitions / levels",
+    fin(m.hashPartitions)?m.hashPartitions+" / "+m.hashLevels:null,"",0),
+  R("كلفة ربط تجزئة","Hash join cost",m.hashCost,"page accesses",0,cheapCls("hash")),
+  R("كلفة فرز R (مراحل دمج "+fmt(m.sortRPasses,0)+")","Sort R cost (merge passes "+fmt(m.sortRPasses,0)+")",m.sortRCost,"page accesses",0),
+  R("كلفة فرز S (مراحل دمج "+fmt(m.sortSPasses,0)+")","Sort S cost (merge passes "+fmt(m.sortSPasses,0)+")",m.sortSCost,"page accesses",0),
+  R("كلفة فرز ودمج","Sort-merge join cost",m.smjCost,"page accesses",0,cheapCls("smj")),
+  R("الأرخص","Cheapest",joinName,"",0,"cheapest"),
+  R("كلفة الأرخص","Cheapest cost",m.cheapestJoinCost,"page accesses",0,"cheapest"),
+  R("صفوف إخراج مقدّرة","Estimated output rows",m.outputRows,"rows",1),
+  R("صفحات إخراج مقدّرة (بكثافة صفوف R/صفحة)","Estimated output pages (at R rows/page density)",m.outputPages,"pages",0)];
+ }
+ if(n===6)return[
+  R("عمليات","Operations",cnt(m.ops),"",0),
+  R("معاملات","Transactions",m.txns&&m.txns.length?m.txns.map(function(t){return "T"+t;}).join(" · "):null,"",0),
+  R("أزواج تعارض","Conflict pairs",m.conflictPairs,"",0),
+  R("حواف أسبقية (ملتزمة فقط)","Precedence edges (committed only)",cnt(m.edges),"",0),
+  R("قابل للتسلسل تعارضياً؟","Conflict-serializable?",yesNo(m.serializable),"",0),
+  R("ترتيب تسلسلي مكافئ","Equivalent serial order",
+    m.topo?m.topo.map(function(t){return "T"+t;}).join(" → "):null,"",0),
+  R("دورة","Cycle",m.cycle?m.cycle.map(function(t){return "T"+t;}).join(" → "):
+    (m.serializable===null?null:T("لا دورة","none")),"",0),
+  R("قراءات من كاتب آخر","Reads from another writer",m.readFromCount,"",0),
+  R("قابل للاسترداد؟ (مبسّط موسوم)","Recoverable? (labelled simplified)",yesNo(m.recoverable),"",0),
+  R("صارم؟ (مبسّط موسوم)","Strict? (labelled simplified)",yesNo(m.strict),"",0)];
+ if(n===7)return[
+  R("أقفال محتجزة","Held locks",cnt(m.held),"",0),
+  R("طلبات منتظرة","Waiting requests",cnt(m.waiting),"",0),
+  R("حواف انتظار","Wait-for edges",cnt(m.waitEdges),"",0),
+  R("جمود؟","Deadlock?",yesNo(m.deadlock),"",0),
+  R("دورة جمود","Deadlock cycle",m.cycle?m.cycle.map(function(t){return "T"+t;}).join(" → "):
+    (m.deadlock===null?null:T("لا دورة","none")),"",0),
+  R("دورات جمود منفصلة","Separate deadlock cycles",_invalid?null:m.cycleCount,"",0),
+  R("كل الدورات","All cycles",
+    m.cycles&&m.cycles.length?m.cycles.map(function(cy){
+      return cy.map(function(t){return "T"+t;}).join(" → ");}).join(" · "):
+    (m.deadlock===null?null:T("لا دورة","none")),"",0),
+  R("ضحية بأقل كلفة (إرشادي)","Victim by lowest cost (heuristic)",
+    fin(m.victimByCost)?"T"+m.victimByCost:null,"",0),
+  R("ضحية بأقل أقفال (إرشادي)","Victim by fewest locks (heuristic)",
+    fin(m.victimFewestLocks)?"T"+m.victimFewestLocks:null,"",0),
+  R("ضحية الأحدث (إرشادي موسوم)","Youngest victim (labelled heuristic)",
+    fin(m.victimYoungest)?"T"+m.victimYoungest:null,"",0),
+  R("ضحية مقترحة (إرشادي)","Recommended victim (heuristic)",
+    fin(m.recommendedVictim)?"T"+m.recommendedVictim:null,"",0)];
+ if(n===8)return[
+  R("سجلات","Records",cnt(m.records),"",0),
+  R("فائزون (ملتزمون)","Winners (committed)",
+    m.winners&&m.winners.length?m.winners.map(function(t){return "T"+t;}).join(" · "):
+    (m.records&&m.records.length?T("لا أحد","none"):null),"",0),
+  R("خاسرون (نشطون عند الانهيار)","Losers (active at crash)",
+    m.losers&&m.losers.length?m.losers.map(function(t){return "T"+t;}).join(" · "):
+    (m.records&&m.records.length?T("لا أحد","none"):null),"",0),
+  R("مجهضون","Aborted",
+    m.aborted&&m.aborted.length?m.aborted.map(function(t){return "T"+t;}).join(" · "):
+    (m.records&&m.records.length?T("لا أحد","none"):null),"",0),
+  R("صفحات متسخة","Dirty pages",cnt(m.dirtyPages),"pages",0),
+  R("LSN بدء redo (أدنى recLSN)","Redo start LSN (min recLSN)",m.redoStartLsn,"",0),
+  R("إجراءات redo","Redo actions",m.redoCount,"",0),
+  R("إجراءات undo للخاسرين","Undo actions (losers)",m.undoCount,"",0),
+  R("سجلات CLR (مبسّطة موسومة)","CLR records (labelled simplified)",m.clrCount,"",0),
+  R("LSN نقطة الحفظ","Checkpoint LSN",m.checkpointLsn,"",0),
+  R("سجلات من نقطة الحفظ فصاعداً (التحليل يستخدم السجل كله)","Records from checkpoint onward (analysis uses whole log)",m.analysisScanned,"",0)];
+ if(n===9)return[
+  R("سمات","Attributes",m.attrs&&m.attrs.length?m.attrs.join(", "):null,"",0),
+  R("اعتماديات (بعد إزالة التكرار)","FDs (deduplicated)",cnt(m.fds),"",0),
+  R("إغلاق "+(m.closureQuery?m.closureQuery.join(","):"—")+"⁺",
+    "Closure "+(m.closureQuery?m.closureQuery.join(","):"—")+"⁺",
+    m.closureResult&&m.closureResult.length?m.closureResult.join(", "):null,"",0),
+  R("مفاتيح مرشحة","Candidate keys",
+    m.candidateKeys&&m.candidateKeys.length?
+      m.candidateKeys.map(function(k){return "{"+k.join(",")+"}";}).join(" · "):null,"",0),
+  R("سمات أولية","Prime attributes",
+    m.primeAttrs&&m.primeAttrs.length?m.primeAttrs.join(", "):
+    (m.attrs&&m.attrs.length?T("لا شيء","none"):null),"",0),
+  R("سمات غير أولية","Non-prime attributes",
+    m.nonPrimeAttrs&&m.nonPrimeAttrs.length?m.nonPrimeAttrs.join(", "):
+    (m.attrs&&m.attrs.length?T("لا شيء","none"):null),"",0),
+  R("2NF؟","2NF?",yesNo(m.is2nf),"",0),
+  R("3NF؟","3NF?",yesNo(m.is3nf),"",0),
+  R("BCNF؟","BCNF?",yesNo(m.isBcnf),"",0),
+  R("أعلى صيغة طبيعية","Highest normal form",m.highestNf,"",0),
+  R("مجموعات جزئية مخالفة BCNF (مسح دقيق)","BCNF-violating subsets (exact scan)",m.bcnfViolatingSubsets,"",0),
+  R("مجموعات جزئية مخالفة 3NF (مسح دقيق)","3NF-violating subsets (exact scan)",m.nf3ViolatingSubsets,"",0)];
+ var s=m.csv.stats;
+ if(!s)return[R("حالة CSV","CSV state",T("مرفوض/لا صفوف صالحة","Refused / no valid rows"),"",0)];
+ return[
+  R("صفوف صالحة","Valid rows",s.count,"",0),
+  R("صفوف مرفوضة","Rejected rows",s.rejected,"",0),
+  R("زمن استعلام متوسط","Mean query time",s.meanQueryMs,"ms",3),
+  R("p50 (nearest-rank)","p50 (nearest-rank)",s.p50,"ms",2),
+  R("p95 (nearest-rank)","p95 (nearest-rank)",s.p95,"ms",2),
+  R("p99 (nearest-rank)","p99 (nearest-rank)",s.p99,"ms",2),
+  R("أدنى/أقصى زمن","Min/max query time",fmt(s.minQueryMs,2)+" / "+fmt(s.maxQueryMs,2),"ms",0),
+  R("مجموع صفوف مرجعة","Total rows returned",s.totalRowsReturned,"rows",0),
+  R("متوسط صفوف مرجعة","Mean rows returned",s.meanRowsReturned,"rows",2),
+  R("إصابات/قراءات مخزن","Buffer hits/reads",s.bufferHits+" / "+s.bufferReads,"",0),
+  R("نسبة إصابة مخزن","Buffer hit ratio",s.bufferHitRatioPct,"%",3),
+  R("مدى زمني","Timespan",s.spanSec,"s",1),
+  R("إنتاجية على المدى","Throughput over span",s.throughputQps,"queries/s",6),
+  R("انحدار زمن~صفوف: ميل","Regression time~rows slope",s.slope,"ms/row",5),
+  R("انحدار: تقاطع","Regression intercept",s.intercept,"ms",3),
+  R("انحدار R²","Regression R²",s.r2,"",5),
+  R("دقة المجاميع","Totals precision",
+    s.totalsApprox?T("تقريبية — تجاوزت 2^53","approximate — exceeds 2^53"):
+      T("دقيقة ضمن 2^53","exact within 2^53"),"",0)];
+}
+function chartData(n,c){
+ var m=c["m"+n],data;
+ if(n===1)data={labels:[T("حمولة","payload"),T("ترويسة+محاذاة","header+align"),
+   T("خانة دليل","slot"),T("حر بعامل امتلاء","free (fill)")],
+   values:[fin(m.payloadBytes)?m.payloadBytes:null,
+     (fin(m.tupleBytes)&&fin(m.payloadBytes))?m.tupleBytes-m.payloadBytes:null,
+     state.values.slot_bytes,
+     fin(m.freePerTupleBytes)?m.freePerTupleBytes:null],
+   unit:"bytes",note:T("تركيب لكل صف (الحر بعامل امتلاء مقسوم على صفوف/صفحة)",
+     "Per-tuple composition (free-by-fill divided by tuples/page)")};
+ else if(n===2)data={labels:(m.levelCounts||[]).map(function(_,i){
+     return T("مستوى ","level ")+(i+1);}),
+   values:(m.levelCounts||[]).slice(),unit:"pages",
+   note:T("صفحات كل مستوى (أوراق أولاً)","Pages per level (leaves first)")};
+ else if(n===3)data={labels:["LRU","FIFO","CLOCK"],
+   values:[m.lruHitPct,m.fifoHitPct,m.clockHitPct],unit:"%",
+   note:T("نسبة إصابة كل سياسة","Hit ratio per policy")};
+ else if(n===4)data={labels:[T("متسلسل","seq"),T("فهرس","index"),T("فهرس فقط","index-only")],
+   values:[m.seqScanCost,m.indexScanCost,m.indexOnlyCost],unit:"",
+   note:T("كلفة خطط (وحدات مرجحة)","Plan costs (weighted units)")};
+ else if(n===5)data={labels:["BNL",T("تجزئة","Hash"),T("فرز ودمج","Sort-merge")],
+   values:[m.bnlCost,m.hashCost,m.smjCost],unit:"page accesses",
+   note:T("كلفة ربط بوصول صفحات","Join cost in page accesses")};
+ else if(n===6)data={labels:[T("عمليات","ops"),T("تعارضات","conflicts"),T("حواف","edges")],
+   values:[m.ops?m.ops.length:null,m.conflictPairs,m.edges?m.edges.length:null],unit:""};
+ else if(n===7)data={labels:[T("محتجزة","held"),T("منتظرة","waiting"),T("حواف انتظار","wait edges")],
+   values:[m.held?m.held.length:null,m.waiting?m.waiting.length:null,
+     m.waitEdges?m.waitEdges.length:null],unit:""};
+ else if(n===8)data={labels:["redo","undo","CLR",T("صفحات متسخة","dirty pages")],
+   values:[m.redoCount,m.undoCount,m.clrCount,m.dirtyPages?m.dirtyPages.length:null],unit:""};
+ else if(n===9)data={labels:[T("سمات","attrs"),"FDs",T("مفاتيح","keys"),
+     T("مخالفات BCNF","BCNF viol.")],
+   values:[m.attrs?m.attrs.length:null,m.fds?m.fds.length:null,
+     m.candidateKeys?m.candidateKeys.length:null,m.bcnfViolatingSubsets],unit:""};
+ else{
+   var s=m.csv.stats;
+   if(!s)data={labels:["CSV"],values:[null],unit:"ms"};
+   else data={labels:[T("متوسط","mean"),"p50","p95","p99",T("أقصى","max")],
+     values:[s.meanQueryMs,s.p50,s.p95,s.p99,s.maxQueryMs],unit:"ms"};
+ }
+ var invalid=c.errors.some(function(e){return e.indexOf(n+":")===0;});
+ if(invalid){
+   if(!data.labels.length)data.labels=[T("غير صالح","invalid")];
+   data.values=data.labels.map(function(){return null;});
+   data.mean=null;data.note=T("مدخلات غير صالحة — لا رسم","Invalid inputs — no chart");
+ }
+ return data;
+}
+var _chartSizeCache=(typeof WeakMap!=="undefined")?new WeakMap():null;
+function drawChart(canvas,data){
+ if(!canvas)return;
+ var dpr=Math.min(1.5,window.devicePixelRatio||1);
+ var cached=_chartSizeCache?_chartSizeCache.get(canvas):null;
+ var w=cached?cached.w:(canvas.clientWidth||600),h=cached?cached.h:(canvas.clientHeight||190);
+ if(!cached&&_chartSizeCache)_chartSizeCache.set(canvas,{w:w,h:h});
+ if(canvas.width!==Math.round(w*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+ var ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+ var vals=data.values.filter(function(x){return fin(x);});
+ ctx.fillStyle="#9db8d2";ctx.font="11px system-ui";ctx.textAlign="start";
+ ctx.fillText(unitText(data.unit||""),6,16);
+ if(data.note){ctx.textAlign="end";ctx.fillText(data.note,w-6,16);ctx.textAlign="start";}
+ if(!vals.length){ctx.fillStyle="#9db8d2";ctx.font="14px system-ui";
+   ctx.fillText("—",16,40);return;}
+ var max=Math.max.apply(null,vals),min=(data.min!==undefined)?data.min:Math.min(0,Math.min.apply(null,vals));
+ if(max<=min)max=min+1;
+ var pad=44,bw=(w-pad*2)/data.values.length;
+ var cols=["#34d399","#38bdf8","#a78bfa","#fbbf24","#f472b6","#2dd4bf"];
+ var plotH=h-84,baseY=h-28;
+ ctx.font="10px system-ui";ctx.fillStyle="#9db8d2";ctx.textAlign="end";
+ [min,(min+max)/2,max].forEach(function(tv){
+   var ty=baseY-((tv-min)/(max-min))*plotH;
+   ctx.fillText(fmt(tv,Number.isInteger(tv)?0:2),pad-5,ty+3);
+   ctx.strokeStyle="rgba(56,189,248,.12)";ctx.beginPath();
+   ctx.moveTo(pad,ty);ctx.lineTo(w-pad,ty);ctx.stroke();
+ });
+ ctx.textAlign="start";
+ if(min>0)ctx.fillText(T("المحور يبدأ من ","Axis starts at ")+fmt(min,0)+(data.unit?" "+unitText(data.unit):""),pad,28);
+ ctx.strokeStyle="rgba(56,189,248,.25)";ctx.beginPath();
+ ctx.moveTo(pad,baseY);ctx.lineTo(w-pad,baseY);ctx.stroke();
+ var labelStep=Math.max(1,Math.ceil(data.values.length/12));
+ data.values.forEach(function(val,i){
+   var x=pad+i*bw+bw*0.18,width=Math.max(2,bw*0.64);
+   if(!fin(val)){ctx.fillStyle="#9db8d2";ctx.font="12px system-ui";ctx.textAlign="center";
+     ctx.fillText("—",x+width/2,baseY-6);ctx.textAlign="start";return;}
+   var frac=Math.max(0,Math.min(1,(val-min)/(max-min))),bh=frac*plotH;
+   var g=ctx.createLinearGradient(0,baseY-bh,0,baseY);
+   g.addColorStop(0,val<0?"#ef4444":cols[i%cols.length]);g.addColorStop(1,"rgba(56,189,248,.25)");
+   ctx.fillStyle=g;
+   ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x,baseY-Math.max(bh,2),width,Math.max(bh,2),5);
+   else ctx.rect(x,baseY-Math.max(bh,2),width,Math.max(bh,2));
+   ctx.fill();
+   if(i%labelStep===0){
+     ctx.fillStyle="#e8f4ff";ctx.font="bold 11px system-ui";ctx.textAlign="center";
+     ctx.fillText(fmt(val,Number.isInteger(val)?0:(Math.abs(val)>=100?1:2)),x+width/2,baseY-6-bh);
+     ctx.fillStyle="#9db8d2";ctx.font="11px system-ui";
+     ctx.fillText(data.labels[i]||"",x+width/2,h-12);
+     ctx.textAlign="start";
+   }
+ });
+ if(fin(data.mean)&&data.mean>=min&&data.mean<=max){
+   var my=baseY-((data.mean-min)/(max-min))*plotH;
+   ctx.strokeStyle="#fbbf24";ctx.setLineDash([6,4]);ctx.beginPath();
+   ctx.moveTo(pad,my);ctx.lineTo(w-pad,my);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle="#fbbf24";ctx.font="11px system-ui";
+   ctx.fillText(T("المتوسط ","mean ")+fmt(data.mean,1),pad+4,my-5);
+ }
+}
+/* Per-module detail tables (escaped; capped rows with a note) */
+function tableHtml(caption,headers,rows,cap){
+ var shown=rows.slice(0,cap||50);
+ var html="<h3>"+esc(caption)+"</h3><table><caption class=\"sr-only\">"+esc(caption)+
+   "</caption><tr>"+headers.map(function(h){
+     return '<th scope="col">'+esc(h)+"</th>";}).join("")+"</tr>"+
+   shown.map(function(r){
+     return "<tr>"+r.map(function(cell){
+       return "<td>"+esc(cell)+"</td>";}).join("")+"</tr>";}).join("")+"</table>";
+ if(rows.length>shown.length)
+   html+='<p class="small">'+T("تُعرض أول "+shown.length+" من "+rows.length+"؛ القائمة الكاملة في التصدير عندما يكون مسموحاً.",
+     "First "+shown.length+" of "+rows.length+" shown; full list in the export when allowed.")+"</p>";
+ return html;
+}
+function extraFor(n,c){
+ var m=c["m"+n];
+ if(c.errors.some(function(e){return e.indexOf(n+":")===0;}))return "";
+ if(n===2&&m.edu){
+   return "<h3>"+T("الشجرة التعليمية بعد الإدراج (ترتيب تعليمي موسوم)",
+     "Educational tree after insertion (labelled educational order)")+"</h3>"+
+     m.edu.levels.map(function(lv,i){
+       return '<div class="mono">'+esc(T("مستوى ","level ")+(i+1)+": "+lv)+"</div>";
+     }).join("")+
+     '<p class="small">'+T("انقسام ورقة ينسخ الفاصل لأعلى؛ انقسام داخلي يرفع الوسيط. المفاتيح المكررة مسموحة (فهرس غير فريد).",
+       "Leaf split copies the separator up; internal split promotes the median. Duplicates allowed (non-unique index).")+"</p>";
+ }
+ if(n===3&&m.lruSteps&&m.lruSteps.length){
+   return tableHtml(T("خطوات LRU (إطارات من الأقدم إلى الأحدث)",
+     "LRU steps (frames oldest to newest)"),
+     ["#",T("مرجع","Ref"),T("نتيجة","Result"),T("إطارات","Frames")],
+     m.lruSteps.map(function(s,i){
+       return [String(i+1),String(s.ref),
+         s.hit?T("إصابة ✓","hit ✓"):T("إخفاق","miss"),
+         s.frames.join(" · ")];}),100);
+ }
+ if(n===4&&m.buckets&&m.buckets.length){
+   var cum=0;
+   return tableHtml(T("حزم الهيستوغرام (مبسّط موسوم، منتظم داخل الحزمة)",
+     "Histogram buckets (labelled simplified, uniform within bucket)"),
+     [T("حزمة","Bucket"),"%",T("تراكمي %","Cumulative %")],
+     m.buckets.map(function(b){cum+=b.pct;
+       return [b.lo+"–"+b.hi,fmt(b.pct,2),fmt(cum,2)];}),50);
+ }
+ if(n===6){
+   var html6="";
+   if(m.edges&&m.edges.length)
+     html6+=tableHtml(T("حواف مخطط الأسبقية","Precedence graph edges"),
+       [T("من","From"),T("إلى","To")],
+       m.edges.map(function(e){return ["T"+e[0],"T"+e[1]];}),100);
+   else html6+='<p class="small">'+T("لا حواف أسبقية — لا تعارضات بين معاملات مختلفة.",
+     "No precedence edges — no cross-transaction conflicts.")+"</p>";
+   if(m.recoverViolations&&m.recoverViolations.length)
+     html6+=tableHtml(T("انتهاكات قابلية الاسترداد (مبسّط موسوم)",
+       "Recoverability violations (labelled simplified)"),
+       [T("قارئ","Reader"),T("كاتب","Writer"),T("عنصر","Item")],
+       m.recoverViolations.map(function(x){
+         return ["T"+x.reader,"T"+x.writer,x.item];}),50);
+   if(m.strictViolations&&m.strictViolations.length)
+     html6+=tableHtml(T("انتهاكات الصرامة (مبسّط موسوم)",
+       "Strictness violations (labelled simplified)"),
+       [T("كاتب","Writer"),T("وصول آخر","Other access"),T("عنصر","Item")],
+       m.strictViolations.map(function(x){
+         return ["T"+x.writer,x.kind+x.other,x.item];}),50);
+   return html6;
+ }
+ if(n===7){
+   var html7="<h3>"+T("مصفوفة توافق الأقفال","Lock compatibility matrix")+"</h3>"+
+     "<table><caption class=\"sr-only\">"+T("توافق S وX","S and X compatibility")+"</caption>"+
+     "<tr><th></th><th scope=\"col\">S</th><th scope=\"col\">X</th></tr>"+
+     "<tr><th scope=\"row\">S</th><td>✓</td><td>✗</td></tr>"+
+     "<tr><th scope=\"row\">X</th><td>✗</td><td>✗</td></tr></table>";
+   if(m.waitEdges&&m.waitEdges.length)
+     html7+=tableHtml(T("حواف مخطط الانتظار","Wait-for graph edges"),
+       [T("منتظر","Waiting"),T("ينتظر","Waits for"),T("مورد","Resource"),
+        T("يطلب/محتجز","Wants/held")],
+       m.waitEdges.map(function(e){
+         return ["T"+e.from,"T"+e.to,e.resource,e.waitMode+" / "+e.heldMode];}),100);
+   if(m.cycles&&m.cycles.length>1)
+     html7+='<p class="small">⚠ '+T("دورات جمود منفصلة: ","Separate deadlock cycles: ")+
+       esc(m.cycles.map(function(cy){
+         return cy.map(function(t){return "T"+t;}).join(" → ");}).join(" · "))+"</p>";
+   if(m.compatibleWaiting&&m.compatibleWaiting.length)
+     html7+='<p class="small">⚠ '+esc(m.compatibleWaiting.map(function(w){
+       return "T"+w.txn+" "+w.mode+"("+w.resource+")";}).join(" · "))+
+       " — "+T("متوافق مع كل الحائزين، كان سيُمنح.",
+         "compatible with all holders, would be granted.")+"</p>";
+   if(m.heldConflicts&&m.heldConflicts.length)
+     html7+='<p class="small">⚠ '+esc(m.heldConflicts.map(function(x){
+       return "T"+x.a+" × T"+x.b+" ("+x.resource+")";}).join(" · "))+
+       " — "+T("أقفال محتجزة متعارضة.","conflicting held locks.")+"</p>";
+   return html7;
+ }
+ if(n===8){
+   var html8="";
+   if(m.dirtyPages&&m.dirtyPages.length)
+     html8+=tableHtml(T("صفحات متسخة وrecLSN","Dirty pages and recLSN"),
+       [T("صفحة","Page"),"recLSN",T("آخر LSN","Last LSN")],
+       m.dirtyPages.map(function(d){
+         return [d.page,String(d.recLsn),String(d.lastLsn)];}),100);
+   if(m.undoActions&&m.undoActions.length)
+     html8+=tableHtml(T("تراجع الخاسرين بترتيب LSN عكسي (ARIES-lite مبسّط موسوم)",
+       "Undo losers in reverse LSN order (labelled simplified ARIES-lite)"),
+       ["LSN",T("معاملة","Txn"),T("صفحة","Page"),T("استعادة إلى","Restore to")],
+       m.undoActions.map(function(a){
+         return [String(a.lsn),"T"+a.txn,a.page,fmt(a.restore,2)];}),100);
+   var finalKeys=m.finalPages?Object.keys(m.finalPages).sort():[];
+   if(finalKeys.length)
+     html8+=tableHtml(T("قيم الصفحات النهائية بعد redo ثم undo",
+       "Final page values after redo then undo"),
+       [T("صفحة","Page"),T("قيمة","Value")],
+       finalKeys.map(function(k){return [k,fmt(m.finalPages[k],2)];}),100);
+   return html8;
+ }
+ if(n===9){
+   var html9="";
+   if(m.viol2nf&&m.viol2nf.length)
+     html9+=tableHtml(T("انتهاكات 2NF (اعتماد جزئي على مفتاح)",
+       "2NF violations (partial dependency on a key)"),
+       [T("مجموعة جزئية","Subset"),T("تحدد","Determines"),T("مفتاح","Key")],
+       m.viol2nf.map(function(x){
+         return [x.subset.join(","),x.attr,"{"+x.key.join(",")+"}"];}),50);
+   if(m.violBcnfFds&&m.violBcnfFds.length)
+     html9+="<h3>"+T("اعتماديات مخالفة BCNF","BCNF-offending FDs")+"</h3>"+
+       m.violBcnfFds.map(function(f){
+         return '<div class="mono">'+esc(f)+"</div>";}).join("");
+   if(m.viol3nfFds&&m.viol3nfFds.length)
+     html9+="<h3>"+T("اعتماديات مخالفة 3NF","3NF-offending FDs")+"</h3>"+
+       m.viol3nfFds.map(function(f){
+         return '<div class="mono">'+esc(f)+"</div>";}).join("");
+   if(m.isBcnf)
+     html9+='<p class="small">✓ '+T("العلاقة BCNF بمسح مجموعات جزئية دقيق (حتى 10 سمات).",
+       "Relation is BCNF by exact subset scan (max 10 attributes).")+"</p>";
+   return html9;
+ }
+ return "";
+}
+</script>
+<script>
+"use strict";
+var state={csvText:SYNTHETIC_CSV,csvSynthetic:true,computed:null,values:null,
+ csvStatusCode:null,exportKey:null,events:[],wasInvalid:false};
+function logEvent(ar,en){
+ /* never duplicate the same consecutive entry (e.g. repeated blocked
+    export clicks); entries are stored bilingual and rendered per language */
+ if(state.events.length&&state.events[0].ar===ar&&state.events[0].en===en){
+   var live0=$("eventLive");
+   if(live0)live0.textContent=(lang==="ar"?ar:en);
+   return;
+ }
+ var d=new Date(),hh=String(d.getHours()).padStart(2,"0"),
+     mm=String(d.getMinutes()).padStart(2,"0"),ss=String(d.getSeconds()).padStart(2,"0");
+ state.events.unshift({t:hh+":"+mm+":"+ss,ar:ar,en:en});
+ if(state.events.length>40)state.events.pop();
+ renderEvents();
+ var live=$("eventLive");
+ if(live)live.textContent=(lang==="ar"?ar:en);
+}
+function renderEvents(){
+ var el=$("eventLog");if(!el)return;
+ el.innerHTML=state.events.map(function(e){
+   return "<div><time>"+e.t+"</time>"+esc(lang==="ar"?e.ar:e.en)+"</div>";}).join("");
+}
+function savedValues(){
+ var out={};
+ for(var m=1;m<=10;m++)(FIELDS[m]||[]).forEach(function(f){
+   var el=$("in_"+f[0]);if(el)out[f[0]]=el.value;});
+ return out;
+}
+function renderModules(preserve){
+ var host=$("modules");host.innerHTML="";
+ MODULES.forEach(function(mod){
+   var sec=document.createElement("section");sec.id="m"+mod.n;sec.tabIndex=-1;
+   sec.setAttribute("aria-labelledby","mTitle"+mod.n);
+   var fields=(FIELDS[mod.n]||[]).map(function(f){
+     var val=preserve&&preserve[f[0]]!==undefined?preserve[f[0]]:DEFAULTS[f[0]];
+     var label=(lang==="ar"?f[1]:f[2])+(f[3]?" ("+unitText(f[3])+")":"");
+     if(f[4]==="ta")return '<div class="f wide"><label for="in_'+f[0]+'">'+esc(label)+
+       '</label><textarea id="in_'+f[0]+'" rows="5" dir="auto" spellcheck="false" aria-describedby="err'+mod.n+'">'+esc(val)+"</textarea></div>";
+     if(f[4]==="sel"){
+       var opts=(f[5]||[]).map(function(o){
+         return '<option value="'+o[0]+'"'+(String(o[0])===String(val)?" selected":"")+">"+
+           esc(lang==="ar"?o[1]:o[2])+"</option>";}).join("");
+       return '<div class="f"><label for="in_'+f[0]+'">'+esc(label)+
+         '</label><select id="in_'+f[0]+'" aria-describedby="err'+mod.n+'">'+opts+"</select></div>";
+     }
+     if(f[4]==="tx")return '<div class="f"><label for="in_'+f[0]+'">'+esc(label)+
+       '</label><input id="in_'+f[0]+'" type="text" dir="auto" spellcheck="false" aria-describedby="err'+mod.n+'" value="'+esc(val)+'"></div>';
+     return '<div class="f"><label for="in_'+f[0]+'">'+esc(label)+
+       '</label><input id="in_'+f[0]+'" type="text" dir="ltr" inputmode="decimal" aria-describedby="err'+mod.n+'" value="'+esc(val)+'"></div>';
+   }).join("");
+   var extra="";
+   if(mod.n===10)extra='<div class="f wide"><label for="csvText">'+
+     T("بيانات CSV (الترويسة الدقيقة timestamp,query_ms,rows_returned,buffer_hits,buffer_reads)",
+       "CSV data (exact header timestamp,query_ms,rows_returned,buffer_hits,buffer_reads)")+
+     '</label><textarea id="csvText" rows="9" spellcheck="false"></textarea></div>'+
+     '<div class="btnrow"><button class="btn" id="csvUploadBtn" type="button">'+
+     T("رفع ملف CSV","Upload CSV file")+'</button>'+
+     '<input id="csvFile" type="file" accept=".csv,text/csv,text/plain" style="display:none" tabindex="-1" aria-hidden="true">'+
+     '<button class="btn" id="csvRestore" type="button">'+
+     T("استعادة العيّنة الاصطناعية","Restore SYNTHETIC sample")+"</button>"+
+     '<span id="csvTag"></span></div><div class="small" id="csvStatus" role="status"></div><div id="csvRejected"></div>';
+   var _icon='<span class="mod-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">'+ICONS[mod.n]+"</svg></span>";
+   var synTag=(mod.n===3||mod.n===6||mod.n===7||mod.n===8)?
+     '<span class="tag">'+T("افتراضي اصطناعي","SYNTHETIC DEFAULT")+"</span>":"";
+   sec.innerHTML='<h2 id="mTitle'+mod.n+'">'+_icon+mod.n+". "+esc(lang==="ar"?mod.ar:mod.en)+
+     (mod.n===10?'<span class="tag" id="csvTagTitle">SYNTHETIC</span>':synTag)+"</h2>"+
+     '<p class="sub">'+esc(lang==="ar"?mod.dar:mod.den)+"</p>"+
+     '<div class="fields">'+fields+"</div>"+extra+
+     '<div class="err" id="err'+mod.n+'" role="alert"></div>'+
+     '<div class="warnbox" id="warn'+mod.n+'" role="status"></div>'+
+     '<div class="res" id="res'+mod.n+'"></div>'+
+     '<div id="extra'+mod.n+'"></div>'+
+     '<canvas class="chart" id="chart'+mod.n+'" role="img" aria-label="'+
+       esc(lang==="ar"?mod.ar:mod.en)+'"></canvas>'+
+     '<div class="eq" dir="'+(lang==="ar"?"rtl":"ltr")+'">'+
+       esc(lang==="ar"?(mod.eqar||mod.eq):mod.eq)+"</div>"+
+     '<div class="limit"><strong>'+T("حدود النموذج: ","Model limits: ")+"</strong>"+
+       esc(lang==="ar"?mod.lar:mod.len)+"</div>";
+   host.appendChild(sec);
+ });
+ for(var m=1;m<=10;m++)(FIELDS[m]||[]).forEach(function(f){
+   var el=$("in_"+f[0]);
+   if(el)el.addEventListener("input",function(){
+     state.exportKey=null;
+     update();
+   });
+   if(el&&f[4]==="sel")el.addEventListener("change",function(){
+     state.exportKey=null;update();});
+ });
+ var ct=$("csvText");
+ if(ct){ct.value=state.csvText;
+   ct.addEventListener("input",function(){
+     state.csvText=ct.value;
+     state.csvSynthetic=(ct.value===SYNTHETIC_CSV);
+     state.exportKey=null;state.csvStatusCode=null;
+     update();
+   });}
+ var cf=$("csvFile");
+ var cub=$("csvUploadBtn");
+ if(cub&&cf)cub.addEventListener("click",function(){cf.click();});
+ if(cf)cf.addEventListener("change",function(){
+   var file=cf.files&&cf.files[0];
+   cf.value="";
+   if(!file)return;
+   state.exportKey=null;
+   if(file.size>2000000*4){
+     state.csvStatusCode="too_large_file";
+     logEvent("ملف CSV كبير جداً — رُفض قبل القراءة.",
+       "CSV file too large — refused before reading.");
+     renderCsvStatus();renderExportStatus();return;}
+   var reader=new FileReader();
+   reader.onload=function(){
+     state.csvText=String(reader.result||"");
+     state.csvSynthetic=(state.csvText===SYNTHETIC_CSV);
+     state.csvStatusCode="loaded";
+     if($("csvText"))$("csvText").value=state.csvText;
+     logEvent("حُمّل ملف CSV من المستخدم وحُلّل بصرامة.",
+       "User CSV file loaded and strictly analysed.");
+     update();
+   };
+   reader.onerror=function(){
+     state.csvStatusCode="read_error";
+     logEvent("فشلت قراءة ملف CSV.","CSV file could not be read.");
+     renderCsvStatus();renderExportStatus();
+   };
+   reader.readAsText(file);
+ });
+ var cr=$("csvRestore");
+ if(cr)cr.addEventListener("click",function(){
+   state.csvText=SYNTHETIC_CSV;state.csvSynthetic=true;
+   state.exportKey=null;state.csvStatusCode=null;
+   if($("csvFile"))$("csvFile").value="";
+   if($("csvText"))$("csvText").value=SYNTHETIC_CSV;
+   logEvent("استُعيدت عيّنة CSV الاصطناعية الموسومة SYNTHETIC.",
+     "Labelled SYNTHETIC CSV sample restored.");
+   update();
+ });
+}
+function renderCsvStatus(){
+ var el=$("csvStatus");if(!el)return;
+ var map={
+  too_large_file:T("ملف CSV كبير جداً — رُفض قبل القراءة (الحد 2,000,000 حرف بعد فك الترميز).",
+    "CSV file too large — refused before reading (2,000,000-char cap after decoding)."),
+  read_error:T("فشلت قراءة ملف CSV — جرّب ملفاً آخر أو الصق النص.",
+    "CSV file could not be read — try another file or paste the text."),
+  loaded:T("حُمّل الملف وحُلّل تلقائياً.","File loaded and analysed automatically.")};
+ var txt=state.csvStatusCode?(map[state.csvStatusCode]||""):"";if(el.textContent!==txt)el.textContent=txt;
+}
+function readValues(){
+ var v={};
+ for(var m=1;m<=10;m++)(FIELDS[m]||[]).forEach(function(f){
+   var el=$("in_"+f[0]);
+   if(!el){v[f[0]]=DEFAULTS[f[0]];return;}
+   if(f[4]==="ta"||f[4]==="tx"){v[f[0]]=el.value;return;}
+   var raw=el.value;
+   /* "-0"/"-0.0" rejected consistently, like CSV -0 */
+   v[f[0]]=(DEC_RE.test(raw)&&!/^-0(\.0+)?$/.test(raw))?parseFloat(raw):NaN;
+ });
+ return v;
+}
+function setChartAria(canvas,title,data){
+ if(!canvas)return;
+ var parts=data.labels.map(function(l,i){
+   return l+": "+fmt(data.values[i],Number.isInteger(data.values[i])?0:2);});
+ canvas.setAttribute("aria-label",title+" — "+parts.join(", ")+" "+unitText(data.unit||""));
+}
+var _warnModuleOf={ndv_gt_rows:4,index_dearer:4,hash_recursive:5,
+ not_serializable:6,not_recoverable:6,not_strict:6,deadlock:7,
+ waiting_compatible:7,held_conflict:7,bcnf_violation:9};
+function setLiveHtml(el,html,cls){
+ /* live regions (role=alert/status) are only rewritten when the text
+    actually changes, so screen readers are not spammed every keystroke */
+ if(!el)return;
+ if(el.className!==cls)el.className=cls;
+ if(el.innerHTML!==html)el.innerHTML=html;
+}
+function update(){
+ var v=readValues();state.values=v;
+ var c=computeAll(v,state.csvText,state.csvSynthetic);
+ state.computed=c;
+ var grid=$("kpiGrid");
+ grid.innerHTML=KPI_META.map(function(k,i){
+   var val=c.kpis[i];
+   var pct=fin(val)?Math.max(0,Math.min(100,val/k[4]*100)):0;
+   var sat=fin(val)&&val>=k[4];
+   return '<div class="kpi"><div class="kl">'+esc(lang==="ar"?k[0]:k[1])+'</div>'+
+     '<div class="kv">'+fmt(val,k[3])+'</div><div class="ku">'+esc(unitText(k[2]))+
+     " · "+T("مقياس الشريط حتى ","bar scale to ")+fmt(k[4],0)+" "+esc(unitText(k[2]))+
+     (sat?" · ▲ "+T("مشبع","saturated"):"")+"</div>"+
+     '<div class="bar"><div class="'+(sat?"sat":"")+'" data-pct="'+pct+'" style="width:0%"></div></div></div>';
+ }).join("");
+ if(typeof requestAnimationFrame!=="undefined")requestAnimationFrame(function(){
+   grid.querySelectorAll(".bar>div").forEach(function(b){
+     b.style.width=b.getAttribute("data-pct")+"%";});
+ });
+ var _dash={labels:[T("مسح متسلسل","seq scan"),T("مسح فهرس","index scan"),
+     "BNL",T("تجزئة","Hash"),T("فرز ودمج","Sort-merge")],
+   values:[c.m4.seqScanCost,c.m4.indexScanCost,c.m5.bnlCost,c.m5.hashCost,
+     c.m5.smjCost],unit:"",
+   note:T("كلف وصول صفحات/وحدات مرجحة","Page-access / weighted costs")};
+ drawChart($("dashChart"),_dash);
+ setChartAria($("dashChart"),T("رسم كلف الخطط والربط","Plan and join cost chart"),_dash);
+ setLiveHtml($("globalErr"),
+   c.errors.map(function(e){return esc(errorText(e));}).join("<br>"),
+   c.errors.length?"err show":"err");
+ setLiveHtml($("globalWarn"),
+   c.warnings.map(function(w){return esc(warningText(w));}).join("<br>"),
+   c.warnings.length?"warnbox show":"warnbox");
+ var invalid=c.errors.length>0;
+ if(invalid&&!state.wasInvalid)logEvent("مدخلات غير صالحة — المؤشرات — والتصدير ممنوع.",
+   "Invalid inputs — KPIs show — and export is blocked.");
+ if(!invalid&&state.wasInvalid)logEvent("عادت المدخلات صالحة — المؤشرات حية.",
+   "Inputs valid again — KPIs are live.");
+ state.wasInvalid=invalid;
+ MODULES.forEach(function(mod){
+   var res=$("res"+mod.n);if(!res)return;
+   res.innerHTML=resultsFor(mod.n,c,v).map(function(r){
+     return '<div class="row'+(r[5]?" "+r[5]:"")+'"><span class="rl">'+esc(lang==="ar"?r[0]:r[1])+
+       '</span><span class="rv">'+esc(fmt(r[2],r[4]))+(r[3]?" "+esc(unitText(r[3])):"")+"</span></div>";
+   }).join("");
+   var extraEl=$("extra"+mod.n);
+   if(extraEl)extraEl.innerHTML=extraFor(mod.n,c);
+   var _cd=chartData(mod.n,c);
+   drawChart($("chart"+mod.n),_cd);
+   setChartAria($("chart"+mod.n),lang==="ar"?mod.ar:mod.en,_cd);
+   var modErrs=c.errors.filter(function(e){return e.indexOf(mod.n+":")===0;});
+   setLiveHtml($("err"+mod.n),
+     modErrs.map(function(e){return esc(errorText(e));}).join("<br>"),
+     modErrs.length?"err show":"err");
+   var modWarns=c.warnings.filter(function(w){return _warnModuleOf[w]===mod.n;});
+   setLiveHtml($("warn"+mod.n),
+     modWarns.map(function(w){return esc(warningText(w));}).join("<br>"),
+     modWarns.length?"warnbox show":"warnbox");
+   (FIELDS[mod.n]||[]).forEach(function(f){
+     var el=$("in_"+f[0]);if(!el)return;
+     var bad=modErrs.some(function(e){return e===(mod.n+":"+f[0]);});
+     el.setAttribute("aria-invalid",bad?"true":"false");
+   });
+   if(mod.n===10){
+     var ctEl=$("csvText");
+     if(ctEl){ctEl.setAttribute("aria-invalid",modErrs.length?"true":"false");
+       ctEl.setAttribute("aria-describedby","err10");}
+   }
+ });
+ var tag=$("csvTag"),tagT=$("csvTagTitle");
+ var tagHtml=state.csvSynthetic?
+   '<span class="tag">SYNTHETIC</span>':
+   '<span class="tag ok">'+T("بيانات مستخدم","USER DATA")+"</span>";
+ if(tag)tag.innerHTML=tagHtml;
+ if(tagT){tagT.textContent=state.csvSynthetic?"SYNTHETIC":T("بيانات مستخدم","USER DATA");
+   tagT.className=state.csvSynthetic?"tag":"tag ok";}
+ var rej=$("csvRejected");
+ if(rej){
+   var reasons={fields:T("عدد حقول غير 5","not 5 fields"),
+     timestamp:T("طابع زمني غير صالح/غير حقيقي","invalid/non-real timestamp"),
+     query_ms:T("زمن استعلام ليس عشرياً صارماً ≥0","query_ms not strict decimal ≥0"),
+     rows_returned:T("صفوف مرجعة ليست عدداً صحيحاً ≥0","rows_returned not integer ≥0"),
+     buffer_hits:T("إصابات مخزن ليست عدداً صحيحاً ≥0","buffer_hits not integer ≥0"),
+     buffer_reads:T("قراءات مخزن ليست عدداً صحيحاً ≥0","buffer_reads not integer ≥0"),
+     query_ms_cap:T("زمن استعلام يتجاوز حد 1e9","query_ms exceeds the 1e9 cap"),
+     rows_returned_cap:T("صفوف مرجعة تتجاوز حد 2^53−1","rows_returned exceeds the 2^53−1 cap"),
+     buffer_hits_cap:T("إصابات مخزن تتجاوز حد 2^53−1","buffer_hits exceeds the 2^53−1 cap"),
+     buffer_reads_cap:T("قراءات مخزن تتجاوز حد 2^53−1","buffer_reads exceeds the 2^53−1 cap")};
+   if(c.m10.csv.rejected.length){
+     rej.innerHTML="<h3>"+T("صفوف مرفوضة","Rejected rows")+" ("+
+       c.m10.csv.rejected.length+")</h3><table><caption>"+
+       T("صفوف CSV المرفوضة مع رقم السطر والسبب","Rejected CSV rows with line number and reason")+
+       '</caption><tr><th scope="col">'+
+       T("السطر","Line")+'</th><th scope="col">'+T("السبب","Reason")+"</th></tr>"+
+       c.m10.csv.rejected.slice(0,50).map(function(r){
+         return "<tr><td>"+r.line+"</td><td>"+esc(reasons[r.reason]||r.reason)+"</td></tr>";
+       }).join("")+"</table>"+
+       (c.m10.csv.rejected.length>50?'<p class="small">'+
+         T("تُعرض أول 50 فقط؛ القائمة الكاملة في التصدير عندما يكون التصدير مسموحاً (يُمنع عند مدخلات غير صالحة).",
+           "First 50 shown; the full list is in the export when export is allowed (blocked on invalid inputs).")+"</p>":"");
+   }else rej.innerHTML="";
+ }
+ renderCsvStatus();
+ renderExportStatus();
+}
+function exportBlockedReason(){
+ var c=state.computed;
+ if(!c||c.errors.length)return T("التصدير ممنوع: مدخلات غير صالحة أو CSV مرفوض.",
+   "Export blocked: invalid inputs or refused CSV.");
+ return null;
+}
+function renderExportStatus(){
+ var el=$("exportStatus");if(!el)return;
+ var blocked=exportBlockedReason();
+ var map={
+  csv_done:T("صُدّر CSV بنجاح.","CSV exported."),
+  json_done:T("صُدّر JSON بنجاح.","JSON exported.")};
+ var txt=blocked||(state.exportKey?map[state.exportKey]:"");if(el.textContent!==txt)el.textContent=txt;
+}
+function exportObject(){
+ var c=state.computed,v=state.values;
+ var kpis={};
+ KPI_META.forEach(function(k,i){kpis["kpi"+(i+1)+"_"+k[1]]=
+   {value:c.kpis[i],unit:k[2]};});
+ function strip(o){var out={};Object.keys(o).forEach(function(key){
+   if(key==="csv")return;
+   var val=o[key];
+   if(typeof val==="number"&&!isFinite(val))out[key]=null;else out[key]=val;});
+   return out;}
+ return {
+  lab:"LAB 75 — Database Systems Engineering Lab",
+  credit:"المطور مرتضى / Developer Mortada",
+  lang:lang,
+  exportedAt:new Date().toISOString(),
+  moduleFlags:{
+   m1:{simplified:true,note:"labelled simplified slotted-page layout; VARCHAR avg + 2B length prefix; heap arithmetic"},
+   m2:{simplified:true,educational:true,note:"single avg node fill; educational insertion order, duplicates allowed"},
+   m3:{syntheticDefault:true,note:"default reference string synthetic; real LRU/FIFO/CLOCK simulation"},
+   m4:{simplified:true,note:"Cardenas-style pages touched, no correlation; histogram uniform within bucket; cost weights user inputs"},
+   m5:{simplified:true,note:"classic textbook page-access formulas; no CPU cost or hash skew; output pages at R rows/page density; cheapest ties listed"},
+   m6:{syntheticDefault:true,educational:true,note:"conflict-serializability on committed projection (aborted excluded from graph/verdict/order); recoverability/strictness labelled simplified checks"},
+   m7:{syntheticDefault:true,heuristic:true,note:"static snapshot; all separate deadlock cycles listed; victim choice labelled heuristic"},
+   m8:{syntheticDefault:true,simplified:true,educational:true,note:"ARIES-lite labelled simplified, not full ARIES; flushed baseline + aborted before-image restores in final page values"},
+   m9:{note:"1NF assumed; exact subset scan, max 10 attributes"},
+   m10:{synthetic:state.csvSynthetic,note:"strict CSV; naive timestamps treated as UTC"}
+  },
+  inputs:Object.assign({},v,{csvText:state.csvText}),kpis:kpis,
+  modules:{m1:strip(c.m1),m2:strip(c.m2),m3:strip(c.m3),m4:strip(c.m4),
+    m5:strip(c.m5),m6:strip(c.m6),m7:strip(c.m7),m8:strip(c.m8),m9:strip(c.m9)},
+  warnings:c.warnings,
+  csv:{synthetic:state.csvSynthetic,header:CSV_HEADER,csvText:state.csvText,
+    stats:c.m10.csv.stats,rejected:c.m10.csv.rejected}
+ };
+}
+function download(name,text,type){
+ var blob=new Blob([text],{type:type});
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function doExport(kind){
+ var blocked=exportBlockedReason();
+ if(blocked){state.exportKey=null;renderExportStatus();
+   /* clean bilingual log entry (never the current-language string copied
+      into both languages), deduplicated by logEvent */
+   logEvent("مُنع التصدير: مدخلات غير صالحة أو CSV مرفوض.",
+     "Export blocked: invalid inputs or refused CSV.");return;}
+ var obj=exportObject();
+ if(kind==="json"){
+   download("lab75-database-systems.json",JSON.stringify(obj,null,2),
+     "application/json;charset=utf-8");
+   state.exportKey="json_done";
+ }else{
+   var lines=["section,key,value,unit"];
+   function q(s){s=String(s===null||s===undefined?"":s);
+     /* CSV formula-injection neutralisation (pure numbers stay numeric) */
+     if(!/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s)&&/^\s*[=+\-@|%\t\r]/.test(s))s="'"+s;
+     return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+   function cell(val){
+     if(val===null||val===undefined)return "";
+     if(Array.isArray(val))return val.map(function(x){
+       return (x&&typeof x==="object")?JSON.stringify(x):x;}).join(" ");
+     if(typeof val==="object")return JSON.stringify(val);
+     return val;
+   }
+   Object.keys(obj.inputs).forEach(function(k){
+     lines.push(["input",q(k),q(cell(obj.inputs[k])),""] .join(","));});
+   Object.keys(obj.kpis).forEach(function(k){
+     lines.push(["kpi",q(k),q(obj.kpis[k].value),q(obj.kpis[k].unit)].join(","));});
+   Object.keys(obj.modules).forEach(function(mk){
+     Object.keys(obj.modules[mk]).forEach(function(k){
+       lines.push([mk,q(k),q(cell(obj.modules[mk][k])),""] .join(","));});});
+   lines.push(["meta","lab",q(obj.lab),""].join(","));
+   lines.push(["csv","header",q(obj.csv.header),""].join(","));
+   lines.push(["csv","synthetic",obj.csv.synthetic,""].join(","));
+   /* raw user CSV text, formula-guarded like every other cell */
+   lines.push(["csv","csv_text",q(obj.csv.csvText),""].join(","));
+   if(obj.csv.stats)Object.keys(obj.csv.stats).forEach(function(k){
+     lines.push(["csv_stats",q(k),q(obj.csv.stats[k]),""].join(","));});
+   obj.csv.rejected.forEach(function(r){
+     lines.push(["csv_rejected","line_"+r.line,q(r.reason),""].join(","));});
+   lines.push(["meta","lang",q(obj.lang),""].join(","));
+   lines.push(["meta","exported_at",q(obj.exportedAt),""].join(","));
+   lines.push(["meta","credit",q(obj.credit),""].join(","));
+   Object.keys(obj.moduleFlags).forEach(function(mk){
+     Object.keys(obj.moduleFlags[mk]).forEach(function(k){
+       lines.push(["module_flag",q(mk+"_"+k),q(cell(obj.moduleFlags[mk][k])),""] .join(","));});});
+   obj.warnings.forEach(function(w){
+     lines.push(["warning",q(w),q(warningText(w)),""].join(","));});
+   /* UTF-8 BOM + charset so Arabic opens correctly in Excel; CRLF rows */
+   download("lab75-database-systems.csv","\uFEFF"+lines.join("\r\n"),
+     "text/csv;charset=utf-8");
+   state.exportKey="csv_done";
+ }
+ logEvent(kind==="json"?"صُدّرت النتائج JSON.":"صُدّرت النتائج CSV.",
+   kind==="json"?"Results exported as JSON.":"Results exported as CSV.");
+ renderExportStatus();
+}
+var MODEL_AR=[
+"<strong>1 التخزين:</strong> حمولة=INT×4+BIGINT×8+(VARCHAR متوسط+2 بادئة طول، مبسّط موسوم؛ متوسط 0 يعني لا عمود VARCHAR)+BOOL×1+TIMESTAMP×8؛ صف=محاذاة(ترويسة+حمولة)؛ صفوف/صفحة=⌊(صفحة−ترويسة)·عامل امتلاء/(صف+خانة دليل)⌋؛ صفحات=⌈صفوف/صفوف-بالصفحة⌉؛ MB=10⁶ بايت وMiB=2²⁰. جدول heap؛ العنقودي ملاحظة وصفية موسومة.",
+"<strong>2 B+ tree:</strong> مروحة=⌊(صفحة−ترويسة−مؤشر)/(مفتاح+مؤشر)⌋+1؛ سعة ورقة=⌊(صفحة−ترويسة)/(مفتاح+RID)⌋؛ فعال بمتوسط امتلاء مدخل (مبسّط موسوم)؛ ارتفاع من عدّ المستويات؛ بحث نقطي=ارتفاع ناقص 1 إن خُزّن الجذر؛ نطاق=صفحات ورقة+نزول (نطاق أكثر من مفاتيح الفهرس خطأ صريح؛ نطاق فارغ ينزل ويفحص ورقة البداية: المجموع=الارتفاع−1 إن خُزّن الجذر وصفحات ممسوحة=0). إدراج تعليمي موسوم بانقسامات حقيقية (ورقة تنسخ فاصلاً، داخلي يرفع وسيطاً، مكررات مسموحة).",
+"<strong>3 مخزن مؤقت:</strong> محاكاة حقيقية LRU/FIFO/CLOCK فرصة ثانية على سلسلتك (افتراضية اصطناعية موسومة)؛ نسبة إصابة=إصابات/مراجع؛ بلا تثبيت/كتابة خلفية/قراءة مسبقة.",
+"<strong>4 كلفة استعلام:</strong> انتقائية مساواة=1/NDV، نطاق=نسبة مدخلة، هيستوغرام منتظم داخل الحزمة (مبسّط موسوم، مجموع 100% بلا تطبيع)؛ صفحات heap ملموسة=P(1−(1−1/P)^مقدّرة) بأسلوب Cardenas مبسّط موسوم بلا ارتباط؛ متسلسل=P·c_seq وفهرس=(ارتفاع+ملموسة)·c_rand وفهرس فقط=ارتفاع·c_rand+⌈مقدّرة/مدخلات ورقة⌉·c_seq؛ تعادل بتنصيف عددي. الأوزان مدخلاتك (1 و4 افتراضياً بأسلوب PostgreSQL موسوم).",
+"<strong>5 ربط:</strong> صيغ كتابية مبسّطة موسومة بوصول صفحات: BNL=R+⌈R/(B−2)⌉·S بكلا الاتجاهين؛ Grace hash ‏3(R+S) عند تقسيم (مستويات تكرارية عند الحاجة) وR+S إن اتسع البناء؛ فرز خارجي 2N(1+⌈log_{B−1}⌈N/B⌉⌉) ودمج +R+S؛ إخراج=|R|·|S|·انتقائية وصفحات إخراج بكثافة صفوف R/صفحة (افتراض موسوم)؛ الأرخص يُميَّز وتُذكر التعادلات كلها. بلا CPU/انحراف تجزئة.",
+"<strong>6 معاملات:</strong> حافة أسبقية عند تعارض (نفس عنصر، معاملتان، كتابة واحدة على الأقل) بترتيب الجدول؛ قابلية تسلسل تعارضية=لا دورة (DFS) وترتيب Kahn على إسقاط الملتزمة (المجهضة مستبعدة من المخطط والحكم والترتيب)؛ قراءة من كاتب: أول كتابة قبل القراءة تحسم (كتابة القارئ نفسه=قراءة ذاتية، كتابة مجهضة تُتخطى)؛ استرداد/صرامة فحصان مبسّطان موسومان بلا تكرار انتهاكات. افتراضي اصطناعي موسوم.",
+"<strong>7 أقفال:</strong> S/S متوافق وS/X وX/X متعارض؛ مخطط انتظار من waiting مقابل held متعارض؛ جمود=دورة وتُعرض كل الدورات المنفصلة؛ ضحية بكلفة مدخلة/أقل أقفال/أحدث (أكبر رقم، افتراض موسوم) إرشادي موسوم؛ S محتجزة+X منتظرة لنفس المعاملة/المورد ترقية قفل في اللقطة. لقطة اصطناعية افتراضياً.",
+"<strong>8 WAL:</strong> ARIES-lite تعليمي مبسّط موسوم ليس ARIES كاملاً: تحليل (فائزون/خاسرون/مجهضون، صفحات متسخة بـrecLSN)، redo بتكرار تاريخ لتحديثات LSN أكبر من flushed-through المبسّط الموسوم، undo خاسرين بترتيب LSN عكسي مع CLR لكل تراجع (مبسّط)، نقطة الحفظ لا تحفظ جدول صفحات متسخة فالتحليل يستخدم السجل كله و«الممسوحة» سجلات من نقطة الحفظ فصاعداً. مجهضون مفترضون متراجعين أصلاً (موسوم) وتُستعاد صورهم القبلية في القيم النهائية دون عدّ undo/CLR؛ تحديثات flushed-through أو قبله خط أساس نهائي لا redo.",
+"<strong>9 تطبيع:</strong> إغلاق X⁺ تحت F؛ مفاتيح مرشحة ببحث مجموعات جزئية حتى 10 سمات (حد صادق)؛ 2NF اعتماد جزئي لغير أولي على جزء مفتاح؛ 3NF/BCNF باعتماديات مخالفة مذكورة + مسح مجموعات جزئية دقيق للضمنية؛ 1NF مفترضة موسومة، بلا 4NF/5NF؛ اسم دقيق يفوز دائماً على قراءة الدمج؛ أسماء لاتينية/أرقام/_ تبدأ بحرف ≤16؛ اعتماديات مكررة تُزال.",
+"<strong>10 CSV صارم:</strong> ترويسة دقيقة timestamp,query_ms,rows_returned,buffer_hits,buffer_reads؛ طابع ISO حقيقي، عشري صارم، عدادات صحيحة ≥0؛ حدا 10,000 صف/2,000,000 حرف وquery_ms ≤1e9 وعدادات ≤2^53−1 و-0 مرفوض؛ طابع بلا منطقة يُعامل UTC وكسور ثانية حتى 6 أرقام تُقطع لمللي ثانية وسنوات 0000–0099 حرفية؛ اختلاف ترويسة يرفض الكل؛ صفوف مرفوضة بسطر وسبب؛ نسب nearest-rank؛ نسبة إصابة مخزن=hits/(hits+reads)؛ إنتاجية=استعلامات (صفوف CSV الصالحة)/مدى زمني بالثواني؛ مجاميع فوق 2^53 موسومة تقريبية؛ انحدار OLS زمن~صفوف مع R²؛ عيّنة اصطناعية موسومة.",
+"<strong>مراجع:</strong> Bayer &amp; McCreight (1972) B-trees، Acta Informatica 1؛ Comer (1979) B-tree، ACM Comput. Surv. 11(2)؛ Codd (1970) النموذج العلائقي، CACM 13(6)؛ Bernstein, Hadzilacos &amp; Goodman (1987) التحكم بالتزامن والاسترداد؛ Gray &amp; Reuter (1993) معالجة المعاملات؛ Mohan وآخرون (1992) ARIES، ACM TODS 17(1)؛ Ramakrishnan &amp; Gehrke أنظمة إدارة قواعد البيانات — كلف الربط والفرز الخارجي؛ Shapiro (1986) خوارزميات الربط، ACM Comput. Surv. 18(3)؛ Selinger وآخرون (1979) مسارات وصول System R، SIGMOD؛ Cardenas (1975) صفحات ملموسة؛ Denning (1968) مجموعة العمل؛ Corbato (1969) CLOCK/فرصة ثانية؛ Elmasri &amp; Navathe أساسيات أنظمة قواعد البيانات — التطبيع.",
+"<strong>حدود عامة:</strong> مختبر تعليمي حسابي — لا يتصل بقاعدة بيانات حقيقية ولا يقيس نظامك ولا يعدّ بديلاً عن EXPLAIN/قياس إنتاج. كل مبسّط/تعليمي/اصطناعي/إرشادي موسوم باللغتين. التصدير CSV/JSON بصيغة آلية: مفاتيح إنجليزية وحقل lang للغة الواجهة وأعلام لكل قسم، وخلايا حقن الصيغ محيّدة."];
+var MODEL_EN=[
+"<strong>1 Storage:</strong> payload=INT×4+BIGINT×8+(VARCHAR avg+2 length prefix, labelled simplified; avg 0 = no VARCHAR column)+BOOL×1+TIMESTAMP×8; tuple=align(header+payload); tuples/page=⌊(page−header)·fill/(tuple+slot)⌋; pages=⌈rows/tuples-per-page⌉; MB=10⁶ bytes, MiB=2²⁰. Heap table; clustered is a labelled qualitative note.",
+"<strong>2 B+ tree:</strong> fanout=⌊(page−header−ptr)/(key+ptr)⌋+1; leaf capacity=⌊(page−header)/(key+RID)⌋; effective at entered average fill (labelled simplified); height from level counts; point lookup=height minus 1 if root cached; range=leaf pages+descent (range keys above indexed keys are an explicit error; an empty range descends to and inspects the starting leaf: total=height−1 if root cached, leaf pages scanned=0). Labelled educational insertion with real splits (leaf copies separator, internal promotes median, duplicates allowed).",
+"<strong>3 Buffer pool:</strong> real LRU/FIFO/CLOCK second-chance simulation on your string (default labelled synthetic); hit ratio=hits/refs; no pinning/write-back/prefetch.",
+"<strong>4 Query cost:</strong> equality selectivity=1/NDV, range=entered fraction, histogram uniform within bucket (labelled simplified, sums to 100% with no normalisation); heap pages touched=P(1−(1−1/P)^est), labelled simplified Cardenas-style with no correlation; seq=P·c_seq, index=(height+touched)·c_rand, index-only=height·c_rand+⌈est/leaf entries⌉·c_seq; break-even by numeric bisection. Weights are your inputs (defaults 1 and 4, PostgreSQL style, labelled).",
+"<strong>5 Joins:</strong> labelled simplified textbook page-access formulas: BNL=R+⌈R/(B−2)⌉·S both directions; Grace hash 3(R+S) when partitioned (recursive levels when needed), R+S if build fits; external sort 2N(1+⌈log_{B−1}⌈N/B⌉⌉), merge +R+S; output=|R|·|S|·selectivity, output pages at R rows/page density (labelled assumption); cheapest highlighted with all ties listed. No CPU/hash skew.",
+"<strong>6 Transactions:</strong> precedence edge on conflict (same item, two transactions, at least one write) in schedule order; conflict-serializable=no cycle (DFS), Kahn order, on the committed projection (aborted excluded from graph/verdict/order); read-from: first write before the read decides (reader's own write = reads own value, aborted write skipped); recoverability/strictness labelled simplified checks with deduplicated violations. Default labelled synthetic.",
+"<strong>7 Locking:</strong> S/S compatible, S/X and X/X conflict; wait-for graph from waiting vs conflicting held; deadlock=cycle with every separate cycle listed; victim by entered cost/fewest locks/youngest (highest id, labelled assumption), labelled heuristic; S held + X waiting for the same transaction/resource is a lock upgrade in the snapshot. Default snapshot synthetic.",
+"<strong>8 WAL:</strong> labelled simplified educational ARIES-lite, not full ARIES: analysis (winners/losers/aborted, dirty pages with recLSN), redo repeating history for updates with LSN above the labelled simplified flushed-through, undo losers in reverse LSN order with a CLR per undo (simplified), the checkpoint stores no dirty-page table, so analysis uses the whole log and 'scanned' counts records from the checkpoint onward. Aborted assumed already undone (labelled), before-images restored in final values without counting as undo/CLR; updates at/below flushed-through are the final-value baseline, not redo.",
+"<strong>9 Normalization:</strong> closure X⁺ under F; candidate keys by subset search up to 10 attributes (honest cap); 2NF partial dependency of a non-prime attribute on part of a key; 3NF/BCNF with offending FDs listed plus exact subset scan for implied FDs; 1NF assumed (labelled), no 4NF/5NF; exact name always wins over the concatenated reading; names Latin/digits/underscore, start with a letter, ≤16; duplicate FDs deduplicated.",
+"<strong>10 Strict CSV:</strong> exact header timestamp,query_ms,rows_returned,buffer_hits,buffer_reads; real ISO timestamps, strict decimals, integer counters ≥0; caps 10,000 rows / 2,000,000 chars, query_ms ≤1e9, counters ≤2^53−1, -0 rejected; naive timestamps treated as UTC, fractional seconds up to 6 digits truncated to ms, years 0000–0099 literal; header mismatch refuses all; rejected rows with line+reason; nearest-rank percentiles; buffer hit ratio=hits/(hits+reads); throughput=queries (valid CSV rows)/span in seconds; totals above 2^53 labelled approximate; OLS time~rows regression with R²; labelled synthetic sample.",
+"<strong>References:</strong> Bayer &amp; McCreight (1972) B-trees, Acta Informatica 1; Comer (1979) the ubiquitous B-tree, ACM Comput. Surv. 11(2); Codd (1970) relational model, CACM 13(6); Bernstein, Hadzilacos &amp; Goodman (1987) concurrency control and recovery; Gray &amp; Reuter (1993) Transaction Processing; Mohan et al. (1992) ARIES, ACM TODS 17(1); Ramakrishnan &amp; Gehrke, Database Management Systems — join costs and external sort; Shapiro (1986) join algorithms, ACM Comput. Surv. 18(3); Selinger et al. (1979) System R access paths, SIGMOD; Cardenas (1975) pages touched; Denning (1968) working set; Corbato (1969) CLOCK/second chance; Elmasri &amp; Navathe, Fundamentals of Database Systems — normalization.",
+"<strong>General limits:</strong> an educational calculation lab — it does not connect to a real database, measure your system, or replace EXPLAIN/production measurement. Every simplified/educational/synthetic/heuristic item is labelled in both languages. CSV/JSON export is a machine format: English keys, a lang field for the UI language, per-module flags, formula-injection cells neutralised."];
+function renderModel(){
+ $("modelBody").innerHTML=(lang==="ar"?MODEL_AR:MODEL_EN).map(function(s){
+   return "<p>"+s+"</p>";}).join("");
+}
+function applyStaticLang(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=(lang==="ar")?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(function(el){
+   el.textContent=lang==="ar"?el.getAttribute("data-ar"):el.getAttribute("data-en");});
+ document.querySelectorAll("[data-aria-ar]").forEach(function(el){
+   el.setAttribute("aria-label",lang==="ar"?
+     el.getAttribute("data-aria-ar"):el.getAttribute("data-aria-en"));});
+ var _lb=$("langBtn");
+ _lb.textContent=(lang==="ar")?"English":"العربية";
+ _lb.setAttribute("lang",lang==="ar"?"en":"ar");
+ _lb.setAttribute("aria-label",lang==="ar"?
+   "Switch language to English":"بدّل اللغة إلى العربية");
+ document.title=T("LAB 75 — مختبر هندسة أنظمة قواعد البيانات — المطور مرتضى",
+   "LAB 75 — Database Systems Engineering Lab — Developer Mortada");
+}
+function setLang(next){
+ var preserve=savedValues();
+ lang=next;
+ applyStaticLang();
+ renderModules(preserve);
+ renderModel();
+ renderEvents();
+ renderSabounaChrome();
+ update();
+ if(typeof drawHero==="function"&&typeof heroSize!=="undefined"&&heroSize.w){
+   var _hc=$("heroCanvas");
+   if(_hc)drawHero(_hc.getContext("2d"),1200);
+ }
+ logEvent("بُدّلت اللغة إلى العربية — المدخلات وCSV محفوظة.",
+   "Language switched to English — inputs and CSV preserved.");
+}
+$("langBtn").addEventListener("click",function(){
+ setLang(lang==="ar"?"en":"ar");});
+$("exportCsv").addEventListener("click",function(){doExport("csv");});
+$("exportJson").addEventListener("click",function(){doExport("json");});
+var _updateResizeQueued=false;
+window.addEventListener("resize",function(){
+ if(_updateResizeQueued)return;_updateResizeQueued=true;
+ requestAnimationFrame(function(){_updateResizeQueued=false;
+   if(typeof _chartSizeCache!=="undefined"&&_chartSizeCache&&_chartSizeCache.clear)_chartSizeCache.clear();
+   else if(typeof WeakMap!=="undefined")_chartSizeCache=new WeakMap();
+   if(state.computed)update();});
+});
+</script>
+<script>
+"use strict";
+/* Sabouna AI: local live-data answers + general questions via Sabouna site.
+   No key field ever; local project data is not sent to the server. */
+var sabHistory=[]; /* general Q&A only: local lab answers are NEVER sent */
+var sabBusy=false;
+function sabAdd(text,who){
+ var box=$("sabMsgs"),d=document.createElement("div");
+ d.className="msg "+who;d.textContent=text;
+ box.appendChild(d);
+ while(box.children.length>60)box.removeChild(box.firstChild);
+ box.scrollTop=box.scrollHeight;
+ return d;
+}
+function kpiText(i){
+ var c=state.computed,k=KPI_META[i];
+ return (lang==="ar"?k[0]:k[1])+": "+fmt(c?c.kpis[i]:null,k[3])+" "+unitText(k[2]);
+}
+function sabNorm(t){
+ return String(t).toLowerCase()
+  .replace(/[\u064b-\u0652\u0640]/g,"")
+  .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
+}
+function localAnswer(raw){
+ var q=" "+sabNorm(raw).replace(/[؟?!.،,;:؛"']/g," ")+" ";
+ var c=state.computed;
+ function has(){for(var i=0;i<arguments.length;i++){
+   if(q.indexOf(sabNorm(arguments[i]))>=0)return true;}return false;}
+ function word(w){return new RegExp("\\b"+w+"\\b").test(q);}
+ function invalidNote(n){
+   return (c&&c.errors.some(function(e){return e.indexOf(n+":")===0;}))?
+     "\n"+T("تنبيه: مدخلات القسم "+n+" غير صالحة حالياً فالقيم —.",
+       "Note: Module "+n+" inputs are currently invalid, so values show —."):"";
+ }
+ if(/^\s*(hi|hello|hey|سلام|مرحبا|هلا|السلام عليكم)\s*$/.test(raw.trim().toLowerCase()))
+   return T("هلا! أنا صابونة AI. اسألني عن مؤشرات المختبر الحية أو أي قسم: التخزين، B+ tree، المخزن المؤقت، كلفة الاستعلام، الربط، التسلسل، الجمود، WAL، التطبيع، CSV.",
+     "Hi! I am Sabouna AI. Ask me about the live KPIs or any module: storage, B+ tree, buffer pool, query cost, joins, serializability, deadlock, WAL, normalization, CSV.");
+ if(has("اسمك","your name","who are you","من انت"))
+   return T("اسمي صابونة AI.","My name is Sabouna AI.");
+ if(has("من صنعك","من طورك","من عملك","who made you","who developed you","who built you"))
+   return T("صنعني المطور مرتضى / Developer Mortada.","I was made by the developer Mortada (المطور مرتضى).");
+ if(has("كيف استخدم","شلون استخدم","طريقة الاستخدام","how to use","how do i use","مساعدة المختبر"))
+   return T("عدّل أي مدخل في الأقسام العشرة وستتحدث لوحة 14 مؤشراً فوراً. في القسم 10 الصق CSV بالترويسة الدقيقة (التحليل تلقائي) أو حلّل العيّنة الاصطناعية الموسومة، ثم صدّر CSV/JSON من اللوحة. بدّل اللغة من الزر العلوي.",
+     "Edit any input in the ten modules and the 14-KPI dashboard updates instantly. In Module 10 paste CSV with the exact header (analysis is automatic) or analyse the labelled synthetic sample, then export CSV/JSON from the dashboard. Toggle language with the top button.");
+ if(has("المؤشرات","لوحة التحكم","kpis")||word("kpi")||
+    (word("dashboard")&&has("lab","kpi","module","المختبر")))
+   return T("المؤشرات الحية الآن:\n","Live KPIs now:\n")+
+     KPI_META.map(function(_,i){return "• "+kpiText(i);}).join("\n")+
+     (c&&c.errors.length?"\n"+T("مدخلات غير صالحة حالياً — المؤشرات —.",
+       "Inputs are currently invalid — KPIs show —."):"");
+ if((has("تصدير")||word("export"))&&
+    has("المختبر","النتائج","المؤشرات","lab","results","kpi","csv","json","dashboard","لوحة"))
+   return exportBlockedReason()||T("التصدير جاهز: زرّا CSV وJSON في لوحة التحكم، ويشمل المدخلات والمؤشرات ونتائج الأقسام وأعلام كل قسم وإحصاءات CSV مع علم synthetic وحقل lang.",
+     "Export is ready: CSV and JSON buttons on the dashboard, including inputs, KPIs, module results, per-module flags, CSV stats with the synthetic flag, and a lang field.");
+ if(word("csv")||has("سجل الاستعلامات","query log","العيّنة الاصطناعية","synthetic sample")){
+   var s=c&&c.m10.csv.stats;
+   if(!s)return T("CSV الحالي مرفوض أو بلا صفوف صالحة — انظر خطأ القسم 10 وأسباب الرفض.",
+     "Current CSV is refused or has no valid rows — see Module 10 error and rejection reasons.");
+   return "CSV"+(state.csvSynthetic?" SYNTHETIC":"")+
+     T(": صفوف صالحة ",": valid rows ")+s.count+
+     T("، مرفوضة ",", rejected ")+s.rejected+
+     T("، متوسط ",", mean ")+fmt(s.meanQueryMs,2)+" "+unitText("ms")+", p95 "+fmt(s.p95,2)+
+     " "+unitText("ms")+", p99 "+fmt(s.p99,2)+" "+unitText("ms")+
+     T("، نسبة إصابة مخزن ",", buffer hit ratio ")+fmt(s.bufferHitRatioPct,2)+
+     "%, R² "+fmt(s.r2,4)+".";
+ }
+ if(has("التخزين","صفوف لكل صفحة","حجم الجدول","tuples per page","table size","fill factor","عامل الامتلاء")||word("storage"))
+   return kpiText(0)+"\n"+kpiText(1)+"\n"+
+     T("حجم الصف ", "Tuple size ")+fmt(c?c.m1.tupleBytes:null,0)+
+     T(" بايت، صفحات الجدول "," bytes, table pages ")+fmt(c?c.m1.pages:null,0)+
+     T(". تخطيط slotted مبسّط موسوم؛ الحساب لجدول heap.",
+       ". Labelled simplified slotted layout; arithmetic is for a heap table.")+invalidNote(1);
+ if(has("b+","btree","شجرة","b-tree","الفهرس","fanout","مروحة")||word("index"))
+   return kpiText(2)+"\n"+kpiText(3)+"\n"+
+     T("مروحة فعالة ","Effective fanout ")+fmt(c?c.m2.effFanout:null,0)+
+     T("، صفحات ورقة "," , leaf pages ")+fmt(c?c.m2.leafPages:null,0)+
+     T("، حجم فهرس "," , index size ")+fmt(c?c.m2.indexMB:null,2)+" MB."+
+     T(" متوسط امتلاء واحد مبسّط موسوم؛ الإدراج التعليمي بانقسامات حقيقية في القسم 2.",
+       " Single average fill, labelled simplified; educational insertion with real splits in Module 2.")+invalidNote(2);
+ if(has("المخزن المؤقت","buffer pool","lru","fifo","clock","نسبة الإصابة","hit ratio"))
+   return kpiText(4)+"\nFIFO "+fmt(c?c.m3.fifoHitPct:null,2)+"% · CLOCK "+
+     fmt(c?c.m3.clockHitPct:null,2)+"%."+
+     T(" محاكاة حقيقية على سلسلتك؛ الافتراضية اصطناعية موسومة.",
+       " Real simulation on your string; the default is labelled synthetic.")+invalidNote(3);
+ if(has("الانتقائية","selectivity","كلفة الاستعلام","query cost","مسح متسلسل","sequential scan","هيستوغرام","histogram","ndv"))
+   return kpiText(5)+"\n"+
+     T("كلفة متسلسل ","Seq cost ")+fmt(c?c.m4.seqScanCost:null,2)+
+     T("، فهرس "," , index ")+fmt(c?c.m4.indexScanCost:null,2)+
+     T("، فهرس فقط "," , index-only ")+fmt(c?c.m4.indexOnlyCost:null,2)+
+     T("، تعادل "," , break-even ")+
+     fmt(c&&fin(c.m4.breakEvenSelectivity)?c.m4.breakEvenSelectivity*100:null,4)+"%."+
+     T(" صفحات ملموسة مبسّطة موسومة بلا ارتباط.",
+       " Pages touched labelled simplified, no correlation.")+invalidNote(4);
+ if(has("الربط","join","hash join","nested loop","sort-merge","grace"))
+   return kpiText(6)+"\nBNL "+fmt(c?c.m5.bnlCost:null,0)+
+     " · "+T("تجزئة","Hash")+" "+fmt(c?c.m5.hashCost:null,0)+
+     " · "+T("فرز ودمج","Sort-merge")+" "+fmt(c?c.m5.smjCost:null,0)+
+     T(" وصول صفحة؛ صفوف إخراج "," page accesses; output rows ")+
+     fmt(c?c.m5.outputRows:null,1)+
+     T(". صيغ كتابية مبسّطة موسومة.",". Labelled simplified textbook formulas.")+invalidNote(5);
+ if(has("التسلسل","serializable","serializability","مخطط الأسبقية","precedence","المعاملات","transactions"))
+   return kpiText(7)+"\n"+
+     T("حواف أسبقية ","Precedence edges ")+fmt(c&&c.m6.edges?c.m6.edges.length:null,0)+
+     (c&&c.m6.topo?T("، ترتيب مكافئ ",", equivalent order ")+
+       c.m6.topo.map(function(t){return "T"+t;}).join(" → "):
+       (c&&c.m6.cycle?T("، دورة ",", cycle ")+
+         c.m6.cycle.map(function(t){return "T"+t;}).join(" → "):""))+
+     T(". قابلية تسلسل تعارضية فقط.",". Conflict-serializability only.")+invalidNote(6);
+ if(has("جمود","deadlock","الأقفال","locking","wait-for","مخطط الانتظار")||word("locks"))
+   return kpiText(8)+"\n"+
+     (c&&c.m7.cycle?T("دورة ","Cycle ")+
+       c.m7.cycle.map(function(t){return "T"+t;}).join(" → ")+
+       T("، ضحية مقترحة إرشادياً T"," , heuristic victim T")+
+       fmt(c.m7.recommendedVictim,0)+".":
+       T("لا دورة انتظار حالياً.","No wait-for cycle currently."))+invalidNote(7);
+ if(has("wal","الاسترداد","recovery","aries","redo","undo","نقطة الحفظ","checkpoint"))
+   return kpiText(9)+"\n"+
+     T("undo للخاسرين ","Undo losers ")+fmt(c?c.m8.undoCount:null,0)+
+     T("، فائزون "," , winners ")+
+     (c&&c.m8.winners&&c.m8.winners.length?c.m8.winners.map(function(t){return "T"+t;}).join(" · "):"—")+
+     T("، خاسرون "," , losers ")+
+     (c&&c.m8.losers&&c.m8.losers.length?c.m8.losers.map(function(t){return "T"+t;}).join(" · "):"—")+
+     T(". ARIES-lite تعليمي مبسّط موسوم، ليس ARIES كاملاً.",
+       ". Labelled simplified educational ARIES-lite, not full ARIES.")+invalidNote(8);
+ if(has("التطبيع","normalization","bcnf","3nf","2nf","مفاتيح مرشحة","candidate keys","اعتماديات","functional dependencies","إغلاق"))
+   return kpiText(10)+"\n"+kpiText(11)+"\n"+
+     T("أعلى صيغة ","Highest form ")+(c&&c.m9.highestNf?c.m9.highestNf:"—")+
+     T("، مفاتيح "," , keys ")+
+     (c&&c.m9.candidateKeys&&c.m9.candidateKeys.length?
+       c.m9.candidateKeys.map(function(k){return "{"+k.join(",")+"}";}).join(" · "):"—")+
+     T(". مسح مجموعات جزئية دقيق حتى 10 سمات.",
+       ". Exact subset scan, max 10 attributes.")+invalidNote(9);
+ if(has("هذا المختبر","عن المختبر","what is this lab","about this lab","شنو هذا"))
+   return T("LAB 75 مختبر هندسة أنظمة قواعد البيانات من MURTAZA ENGINEERING & TECHNOLOGY LABS — عشرة أقسام حسابية حية ولوحة 14 مؤشراً، نماذج مبسّطة/تعليمية موسومة وعيّنة CSV اصطناعية موسومة. المطور مرتضى / Developer Mortada.",
+     "LAB 75 is the Database Systems Engineering Lab from MURTAZA ENGINEERING & TECHNOLOGY LABS — ten live calculation modules, a 14-KPI dashboard, labelled simplified/educational models and a labelled synthetic CSV sample. المطور مرتضى / Developer Mortada.");
+ return null;
+}
+function setSabBusy(busy){
+ sabBusy=busy;
+ var send=$("sabSend"),input=$("sabInput");
+ if(send)send.disabled=busy;
+ if(input)input.disabled=busy;
+ document.querySelectorAll("#sabQuick button").forEach(function(b){b.disabled=busy;});
+ /* disabling the focused input destroys focus: restore it when busy clears */
+ if(!busy&&input&&$("sabPanel").classList.contains("open"))input.focus();
+}
+function askSabouna(){
+ if(sabBusy)return;
+ var input=$("sabInput"),msg=input.value.trim().slice(0,500);
+ if(!msg)return;
+ input.value="";
+ sabAdd(msg,"user");
+ var local=localAnswer(msg);
+ if(local!==null){
+   sabAdd(local,"bot");
+   return; /* local Q&A stays local: never added to server-bound history */
+ }
+ setSabBusy(true);
+ var thinking=sabAdd(T("صابونة تفكّر…","Sabouna is thinking…"),"bot");
+ var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},20000):null;
+ function unavailable(){
+   thinking.textContent=T("صابونة غير متاحة حالياً للأسئلة العامة — جرّب سؤالاً عن مؤشرات المختبر وسأجيب محلياً من البيانات الحية.",
+     "Sabouna is currently unavailable for general questions — try asking about the lab KPIs and I will answer locally from live data.");
+ }
+ fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:msg,
+     project:"LAB 75 Database Systems Engineering Lab",
+     lang:lang,history:sabHistory.slice(-10)}),
+   signal:ctrl?ctrl.signal:undefined
+ }).then(function(r){
+   return r.json().catch(function(){return null;}).then(function(data){
+     return {ok:r.ok,data:data};});
+ }).then(function(res){
+   if(timer)clearTimeout(timer);
+   var data=res.data;
+   if(res.ok&&data&&data.reply){
+     thinking.textContent=data.reply;
+     sabHistory.push({role:"user",content:msg},{role:"assistant",content:data.reply});
+     sabHistory=sabHistory.slice(-10);
+   }else if(data&&typeof data.error==="string"&&data.error){
+     /* server {error} shown as plain text (textContent), length-capped */
+     thinking.textContent=data.error.slice(0,300);
+   }else unavailable();
+   setSabBusy(false);
+ }).catch(function(){
+   if(timer)clearTimeout(timer);
+   thinking.textContent=T("تعذّر الوصول لصابونة للأسئلة العامة الآن (مهلة أو انقطاع) — أسئلة المختبر والمؤشرات تُجاب محلياً من البيانات الحية.",
+     "Could not reach Sabouna for general questions right now (timeout or connection lost) — lab and KPI questions are answered locally from live data.");
+   setSabBusy(false);
+ });
+}
+function renderSabounaChrome(){
+ var quick=$("sabQuick");
+ var qs=lang==="ar"?
+   ["ما المؤشرات الحية؟","اشرح B+ tree","هل يوجد جمود؟","كيف أستخدم المختبر؟"]:
+   ["What are the live KPIs?","Explain the B+ tree","Is there a deadlock?","How do I use this lab?"];
+ quick.innerHTML="";
+ qs.forEach(function(q){
+   var b=document.createElement("button");b.type="button";b.textContent=q;
+   b.addEventListener("click",function(){$("sabInput").value=q;askSabouna();});
+   quick.appendChild(b);
+ });
+ $("sabInput").placeholder=T("اسأل صابونة عن المختبر أو مؤشراته…",
+   "Ask Sabouna about the lab or its KPIs…");
+ $("sabInput").setAttribute("aria-label",T("اسأل صابونة AI","Ask Sabouna AI"));
+}
+function openSabouna(){
+ $("sabPanel").classList.add("open");
+ /* aria-modal dialog: background inert where supported + Tab trap below */
+ var wrap=document.querySelector(".wrap");
+ if(wrap&&"inert" in wrap)wrap.inert=true;
+ var sb=$("sabBtn");if(sb&&"inert" in sb)sb.inert=true;
+ var sk=document.querySelector(".skip");if(sk&&"inert" in sk)sk.inert=true;
+ $("sabBtn").setAttribute("aria-expanded","true");
+ if(!$("sabMsgs").children.length)
+   sabAdd(T("هلا! أنا صابونة AI، مساعدة هذا المختبر. اسألني عن المؤشرات الحية أو أي قسم من الأقسام العشرة.",
+     "Hi! I am Sabouna AI, this lab's assistant. Ask me about the live KPIs or any of the ten modules."),"bot");
+ $("sabInput").focus();
+}
+function closeSabouna(){
+ $("sabPanel").classList.remove("open");
+ var wrap=document.querySelector(".wrap");
+ if(wrap&&"inert" in wrap)wrap.inert=false;
+ var sb=$("sabBtn");if(sb&&"inert" in sb)sb.inert=false;
+ var sk=document.querySelector(".skip");if(sk&&"inert" in sk)sk.inert=false;
+ $("sabBtn").setAttribute("aria-expanded","false");
+ $("sabBtn").focus();
+}
+$("sabBtn").addEventListener("click",function(){
+ $("sabPanel").classList.contains("open")?closeSabouna():openSabouna();});
+$("sabClose").addEventListener("click",closeSabouna);
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))closeSabouna();
+ if(e.key==="Tab"&&$("sabPanel").classList.contains("open")){
+   /* focus trap: keep Tab cycling inside the modal panel */
+   var panel=$("sabPanel");
+   var focusables=Array.prototype.slice.call(
+     panel.querySelectorAll("button,input,[tabindex]")).filter(function(el){
+       return !el.disabled&&el.offsetParent!==null;});
+   if(!focusables.length)return;
+   var first=focusables[0],last=focusables[focusables.length-1];
+   if(e.shiftKey&&document.activeElement===first){
+     e.preventDefault();last.focus();}
+   else if(!e.shiftKey&&document.activeElement===last){
+     e.preventDefault();first.focus();}
+   else if(!panel.contains(document.activeElement)){
+     e.preventDefault();first.focus();}
+ }});
+$("sabSend").addEventListener("click",askSabouna);
+$("sabInput").addEventListener("keydown",function(e){
+ if(e.key==="Enter")askSabouna();});
+/* Eyes follow pointer/touch (throttled) */
+var eyeQueued=false,lastPointer=null;
+function moveEyes(x,y){
+ if(reduced)return;
+ var btn=$("sabBtn"),r=btn.getBoundingClientRect();
+ var cx=r.left+r.width/2,cy=r.top+r.height/2;
+ var dx=x-cx,dy=y-cy,len=Math.sqrt(dx*dx+dy*dy)||1;
+ var px=Math.max(-3,Math.min(3,dx/len*3)),py=Math.max(-3,Math.min(3,dy/len*3));
+ document.querySelectorAll("#sabBtn .pupil").forEach(function(p){
+   p.style.transform="translate("+px+"px,"+py+"px)";});
+ var glow=$("mzGlow");
+ if(glow){glow.classList.add("shown");
+   glow.style.transform="translate("+(x-170)+"px,"+(y-170)+"px)";}
+}
+document.addEventListener("pointermove",function(e){
+ lastPointer=[e.clientX,e.clientY];
+ if(eyeQueued)return;eyeQueued=true;
+ requestAnimationFrame(function(){eyeQueued=false;
+   if(lastPointer)moveEyes(lastPointer[0],lastPointer[1]);});
+},{passive:true});
+document.addEventListener("touchmove",function(e){
+ if(e.touches&&e.touches[0]){
+   lastPointer=[e.touches[0].clientX,e.touches[0].clientY];
+   if(eyeQueued)return;eyeQueued=true;
+   requestAnimationFrame(function(){eyeQueued=false;
+     if(lastPointer)moveEyes(lastPointer[0],lastPointer[1]);});
+ }
+},{passive:true});
+</script>
+<script>
+"use strict";
+/* MORTADA ANIMATION SYSTEM v2 — living hero, single rAF, DPR<=1.5,
+   pause when tab hidden / hero off-screen, reduced-motion static frame.
+   Content is always visible; motion never gates content. */
+var _mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+var reduced=_mq?_mq.matches:false;
+if(_mq&&_mq.addEventListener)_mq.addEventListener("change",function(e){
+  reduced=e.matches;
+  var glow=$("mzGlow");if(glow&&reduced)glow.classList.remove("shown");
+  var hero=$("heroCanvas");
+  if(reduced&&hero)drawHero(hero.getContext("2d"),1200);
+  else startAnim();
+});
+var heroVisible=true,animRunning=false,heroSize={w:0,h:0},bgSize={w:0,h:0};
+var particles=[];
+function sizeCanvas(canvas,store){
+ var dpr=Math.min(1.5,window.devicePixelRatio||1);
+ var w=canvas.clientWidth||600,h=canvas.clientHeight||300;
+ store.w=w;store.h=h;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ var ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ return ctx;
+}
+function initParticles(){
+ var n=Math.max(26,Math.min(64,Math.round(bgSize.w*bgSize.h/26000)));
+ particles=[];
+ for(var i=0;i<n;i++)particles.push({
+   x:Math.random()*bgSize.w,y:Math.random()*bgSize.h,
+   vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,
+   r:1+Math.random()*1.8,
+   c:["52,211,153","56,189,248","167,139,250"][i%3]});
+}
+function drawHero(ctx,t){
+ var w=heroSize.w,h=heroSize.h,cx=w/2;
+ ctx.clearRect(0,0,w,h);
+ /* B+ tree: root, 4 internal, 8 leaves; packets travel root->leaf */
+ var levels=[[cx,h*0.16]],i,j;
+ var mid=[];for(i=0;i<4;i++)mid.push([w*(0.14+0.24*i),h*0.46]);
+ var leaves=[];for(i=0;i<8;i++)leaves.push([w*(0.07+0.123*i),h*0.78]);
+ levels.push(mid);levels.push(leaves);
+ var all=[levels[0]].concat(mid,leaves);
+ function node(p,r,c1,c2,pulse){
+   var g=ctx.createRadialGradient(p[0],p[1],1,p[0],p[1],r*2.2*pulse);
+   g.addColorStop(0,"rgba(232,244,255,.95)");
+   g.addColorStop(.4,c1);g.addColorStop(1,"rgba(56,189,248,0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],r*2.2*pulse,0,7);ctx.fill();
+   ctx.fillStyle=c2;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();
+   ctx.strokeStyle="rgba(232,244,255,.8)";ctx.lineWidth=1.1;ctx.stroke();
+ }
+ /* links root->mid, mid->leaves, leaf chain */
+ ctx.lineWidth=1.2;
+ for(i=0;i<4;i++){
+   ctx.strokeStyle="rgba(56,189,248,.35)";ctx.beginPath();
+   ctx.moveTo(levels[0][0][0],levels[0][0][1]);ctx.lineTo(mid[i][0],mid[i][1]);ctx.stroke();
+   for(j=0;j<2;j++){
+     var lf=leaves[i*2+j];
+     ctx.strokeStyle="rgba(167,139,250,.30)";ctx.beginPath();
+     ctx.moveTo(mid[i][0],mid[i][1]);ctx.lineTo(lf[0],lf[1]);ctx.stroke();
+   }
+ }
+ ctx.strokeStyle="rgba(52,211,153,.45)";ctx.setLineDash([5,4]);ctx.beginPath();
+ for(i=0;i<8;i++){if(i===0)ctx.moveTo(leaves[i][0],leaves[i][1]);
+   else ctx.lineTo(leaves[i][0],leaves[i][1]);}
+ ctx.stroke();ctx.setLineDash([]);
+ /* travelling packets: root->mid->leaf along a rotating path */
+ for(i=0;i<4;i++){
+   var f=((t*0.00035)+(i/4))%1;
+   var a=levels[0][0],b=mid[i],lf2=leaves[i*2+(i%2)];
+   var px,py;
+   if(f<0.5){px=a[0]+(b[0]-a[0])*(f*2);py=a[1]+(b[1]-a[1])*(f*2);}
+   else{px=b[0]+(lf2[0]-b[0])*((f-0.5)*2);py=b[1]+(lf2[1]-b[1])*((f-0.5)*2);}
+   ctx.fillStyle="rgba(251,191,36,.95)";ctx.beginPath();
+   ctx.arc(px,py,3.4,0,7);ctx.fill();
+ }
+ /* leaf-chain scan pulse */
+ var sf=((t*0.00022)%1)*7,si=Math.floor(sf),sfrac=sf-si;
+ if(si<7){
+   ctx.fillStyle="rgba(52,211,153,.95)";ctx.beginPath();
+   ctx.arc(leaves[si][0]+(leaves[si+1][0]-leaves[si][0])*sfrac,leaves[0][1],3,0,7);
+   ctx.fill();
+ }
+ var pulse=1+0.18*Math.sin(t*0.004);
+ node(levels[0][0],13,"rgba(167,139,250,.85)","rgba(124,58,237,.9)",pulse);
+ for(i=0;i<4;i++)node(mid[i],10,"rgba(56,189,248,.8)","rgba(2,132,199,.9)",
+   1+0.18*Math.sin(t*0.004+i*1.4));
+ for(i=0;i<8;i++)node(leaves[i],8,"rgba(52,211,153,.8)","rgba(5,150,105,.9)",
+   1+0.18*Math.sin(t*0.004+i*0.9));
+ ctx.fillStyle="#a7f3d0";ctx.font="bold 12px system-ui";ctx.textAlign="center";
+ ctx.fillText(T("LAB 75 · أنظمة قواعد البيانات · شجرة B+","LAB 75 · DATABASE SYSTEMS · B+ TREE"),cx,h-8);ctx.textAlign="start";
+}
+function drawBg(ctx){
+ ctx.clearRect(0,0,bgSize.w,bgSize.h);
+ for(var i=0;i<particles.length;i++){
+   var p=particles[i];
+   p.x+=p.vx;p.y+=p.vy;
+   if(p.x<0||p.x>bgSize.w)p.vx*=-1;
+   if(p.y<0||p.y>bgSize.h)p.vy*=-1;
+   if(lastPointer){
+     var dx=p.x-lastPointer[0],dy=p.y-lastPointer[1],d2=dx*dx+dy*dy;
+     if(d2<12000&&d2>1){var d=Math.sqrt(d2);
+       p.x+=dx/d*0.7;p.y+=dy/d*0.7;}
+   }
+   ctx.fillStyle="rgba("+p.c+",.75)";
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+ }
+}
+function animFrame(t){
+ /* dynamic reduced-motion toggle-on stops the loop immediately */
+ if(reduced){animRunning=false;return;}
+ if(document.hidden||!heroVisible){animRunning=false;return;}
+ var hero=$("heroCanvas"),bg=$("mzCanvas");
+ if(hero)drawHero(hero.getContext("2d"),t||0);
+ if(bg&&!reduced)drawBg(bg.getContext("2d"));
+ requestAnimationFrame(animFrame);
+}
+function startAnim(){
+ if(animRunning||reduced)return;
+ animRunning=true;requestAnimationFrame(animFrame);
+}
+function setupAnimation(){
+ var hero=$("heroCanvas"),bg=$("mzCanvas");
+ if(hero)sizeCanvas(hero,heroSize);
+ if(bg){sizeCanvas(bg,bgSize);initParticles();}
+ if(reduced){
+   if(hero)drawHero(hero.getContext("2d"),1200);
+   return;
+ }
+ if(typeof IntersectionObserver!=="undefined"&&hero){
+   new IntersectionObserver(function(entries){
+     heroVisible=entries[0].isIntersecting;
+     if(heroVisible)startAnim();
+   },{threshold:0.02}).observe(hero);
+ }
+ document.addEventListener("visibilitychange",function(){
+   if(!document.hidden)startAnim();});
+ if(typeof IntersectionObserver!=="undefined"){
+   var _secIO=new IntersectionObserver(function(entries){
+     entries.forEach(function(en){
+       en.target.classList.toggle("offscreen",!en.isIntersecting);});
+   },{threshold:0.02});
+   document.querySelectorAll("section").forEach(function(sec){_secIO.observe(sec);});
+ }
+ startAnim();
+}
+var resizeQueued=false;
+window.addEventListener("resize",function(){
+ if(resizeQueued)return;resizeQueued=true;
+ requestAnimationFrame(function(){
+   resizeQueued=false;
+   var hero=$("heroCanvas"),bg=$("mzCanvas");
+   if(hero)sizeCanvas(hero,heroSize);
+   if(bg){sizeCanvas(bg,bgSize);initParticles();}
+   if(reduced&&hero)drawHero(hero.getContext("2d"),1200);
+   else startAnim();
+ });
+});
+var _scrollQueued=false;
+document.addEventListener("scroll",function(){
+ if(_scrollQueued)return;_scrollQueued=true;
+ requestAnimationFrame(function(){_scrollQueued=false;
+   var el=document.documentElement;
+   var max=el.scrollHeight-el.clientHeight;
+   $("mzScroll").style.width=(max>0?(el.scrollTop/max*100):0)+"%";});
+},{passive:true});
+/* Init */
+applyStaticLang();
+renderModules(null);
+renderModel();
+renderSabounaChrome();
+update();
+setupAnimation();
+logEvent("فُتح LAB 75 — المؤشرات محسوبة من القيم الافتراضية وCSV اصطناعي موسوم.",
+  "LAB 75 opened — KPIs computed from defaults and labelled synthetic CSV.");
+</script>
+</body>
+</html>
